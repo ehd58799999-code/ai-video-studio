@@ -2,634 +2,543 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MiniMax Solo Studio — 실사 AI 영상 스튜디오</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MiniMax Solo Studio — Mobile</title>
   <style>
     :root {
       --bg: #0b0d12;
-      --panel: #131720;
-      --panel-2: #1a202c;
-      --border: #283142;
-      --text: #eef2f7;
+      --panel: #131722;
+      --panel-2: #1b2232;
+      --border: #2a3448;
+      --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
       --ok: #22c55e;
       --warn: #f59e0b;
-      --err: #ef4444;
     }
-
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Noto Sans KR", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      padding-bottom: 48px;
     }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+    header { margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.82rem; margin-top: 3px; }
 
-    .wrap {
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 32px 18px 64px;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-
-    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      align-items: center;
+      margin-bottom: 14px;
     }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 999px;
-      background: var(--panel);
+    .tab {
       border: 1px solid var(--border);
-      font-size: 0.85rem;
-      color: var(--text);
+      background: var(--panel);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 11px;
+      font-weight: 600;
+      font-size: 0.9rem;
       cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
 
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
-
-    .grid-form {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    @media (max-width: 740px) {
-      .grid-form { grid-template-columns: 1fr; }
-    }
-
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin: 12px 0 6px;
     }
-
-    textarea, select, input[type="text"], input[type="file"] {
+    label:first-child { margin-top: 0; }
+    textarea, select, input[type="file"], input[type="range"] {
       width: 100%;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
       padding: 11px 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
+    textarea { min-height: 88px; resize: vertical; line-height: 1.45; }
 
-    textarea { min-height: 106px; resize: vertical; }
-
-    .presets {
+    .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
+      gap: 7px;
+      margin-top: 8px;
     }
-
     .chip {
       border: 1px solid var(--border);
-      background: transparent;
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-    .chip:hover { color: var(--text); border-color: var(--accent); }
-
-    .preview-box {
-      margin-top: 12px;
-      display: none;
-      align-items: center;
-      gap: 14px;
-      padding: 10px;
-      border-radius: 12px;
-      background: var(--panel-2);
-      border: 1px dashed var(--border);
-    }
-    .preview-box.active { display: flex; }
-    .preview-box img {
-      width: 96px;
-      height: 64px;
-      object-fit: cover;
-      border-radius: 8px;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    button.primary {
-      flex: 1;
-      min-width: 180px;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 11px;
-      padding: 12px 16px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    button.primary:hover:not(:disabled) { background: var(--accent-hover); }
-    button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    button.secondary {
       background: var(--panel-2);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 13px;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 28px 0 14px;
-    }
-
-    .jobs {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    @media (max-width: 780px) {
-      .jobs { grid-template-columns: 1fr; }
-    }
-
-    .job {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .job-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .badge {
-      padding: 2px 8px;
       border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.74rem;
-    }
-    .badge.processing { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
-    .badge.completed { background: rgba(34, 197, 94, 0.16); color: var(--ok); }
-    .badge.failed { background: rgba(239, 68, 68, 0.16); color: var(--err); }
-
-    .job-prompt { margin: 0; font-size: 0.88rem; color: var(--text); word-break: break-word; }
-    video { width: 100%; border-radius: 10px; background: #000; }
-
-    .job-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: #93c5fd;
-      cursor: pointer;
-      padding: 0;
+      padding: 7px 12px;
       font-size: 0.8rem;
-      text-decoration: underline;
+      cursor: pointer;
     }
+    .chip:active { background: var(--accent); border-color: var(--accent); }
 
-    details {
-      margin-top: 24px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 18px;
-      color: var(--muted);
-      font-size: 0.85rem;
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+      margin-top: 12px;
     }
-    summary { cursor: pointer; color: var(--text); font-weight: 600; }
-    code { color: #bfdbfe; }
+    .btn:disabled { opacity: 0.5; }
+    .btn.sec {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .btn.ok { background: var(--ok); color: #052e16; }
+
+    .canvas-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: #05070b;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    canvas { max-width: 100%; max-height: 60vh; display: block; }
+    video { width: 100%; border-radius: 12px; background: #000; margin-top: 12px; display: none; }
+    .status { font-size: 0.82rem; color: var(--muted); margin-top: 8px; text-align: center; }
+    .dl-link {
+      display: none;
+      text-align: center;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 11px;
+      background: var(--ok);
+      color: #052e16;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div>
-        <h1>MiniMax Solo Studio</h1>
-        <div class="sub">실사 T2V / I2V 스튜디오 · 백엔드 프록시 + 폴링/웹훅 + 로컬 기록</div>
-      </div>
-      <div class="toolbar">
-        <label class="pill" title="백엔드 없이 UI/폴링 흐름만 테스트할 때 사용">
-          <input type="checkbox" id="demoMode" />
-          데모 모드(Mock)
-        </label>
-        <button class="secondary" id="exportBtn" type="button">JSON 내보내기</button>
-        <button class="secondary" id="importBtn" type="button">JSON 불러오기</button>
-        <input type="file" id="importFile" accept="application/json" hidden />
-        <button class="secondary" id="clearBtn" type="button">기록 초기화</button>
-      </div>
+      <h1>MiniMax Solo Studio</h1>
+      <div class="sub">모바일 전용 · 실사 프롬프트 생성기 + 오프라인 WebM 렌더러 (API 없음)</div>
     </header>
 
-    <form class="card" id="studioForm">
-      <label for="prompt">프롬프트 (카메라 렌즈 · 조명 · 움직임 위주 권장)</label>
-      <textarea
-        id="prompt"
-        placeholder="예: 35mm lens, slow dolly-in, rain reflections on night asphalt, natural skin texture, film grain, shallow depth of field"
-      ></textarea>
-
-      <div class="presets" id="presets">
-        <button type="button" class="chip" data-prompt="35mm film, handheld tracking shot of a barista pouring espresso in morning steam, warm rim light, shallow depth of field">카페 실사</button>
-        <button type="button" class="chip" data-prompt="85mm anamorphic lens, slow push-in on a woman looking out a rain-streaked train window at dusk, realistic reflections">기차 창가</button>
-        <button type="button" class="chip" data-prompt="Drone FPV orbiting a rugged volcanic coast under dramatic storm clouds, crisp ocean spray, photorealistic">해안 드론</button>
-      </div>
-
-      <div class="grid-form">
-        <div>
-          <label for="lensPreset">렌즈·카메라 무빙 빌더</label>
-          <select id="lensPreset">
-            <option value="">선택 안 함</option>
-            <option value="35mm lens, slow dolly-in, shallow depth of field">35mm 슬로우 돌리인</option>
-            <option value="50mm cinema lens, smooth handheld pan, natural motion blur">50mm 핸드헬드 팬</option>
-            <option value="85mm portrait lens, subtle rack focus, soft bokeh">85mm 인물 랙포커스</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="lightPreset">조명·질감 빌더</label>
-          <select id="lightPreset">
-            <option value="">선택 안 함</option>
-            <option value="golden hour rim light, natural skin texture, 35mm film grain">골든아워 림라이트</option>
-            <option value="moody overcast daylight, wet asphalt reflections, realistic shadows">흐린 날 젖은 노면</option>
-            <option value="practical neon reflections, high contrast night cinematography">야간 네온 반사</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="model">모델</label>
-          <select id="model">
-            <option value="MiniMax-H3">MiniMax-H3 (고품질)</option>
-            <option value="MiniMax-H3-Highspeed">MiniMax-H3-Highspeed (균형)</option>
-            <option value="MiniMax-H3-Max">MiniMax-H3-Max (빠름)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="grid-form">
-        <div>
-          <label for="duration">길이</label>
-          <select id="duration">
-            <option value="6">6초</option>
-            <option value="10">10초</option>
-            <option value="15">15초</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="resolution">해상도</label>
-          <select id="resolution">
-            <option value="1080P">1080P</option>
-            <option value="768P">768P</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="firstFrame">시작 프레임 이미지 (선택 — I2V)</label>
-          <input type="file" id="firstFrame" accept="image/png,image/jpeg,image/webp" />
-        </div>
-      </div>
-
-      <div class="grid-form">
-        <div>
-          <label for="apiBase">백엔드 API 베이스 (동일 출처면 비워둠)</label>
-          <input type="text" id="apiBase" placeholder="예: http://localhost:3000" />
-        </div>
-        <div style="grid-column: span 2;">
-          <label for="webhookNote">저장 정책</label>
-          <input type="text" id="webhookNote" value="API 키 보호를 위해 서버(/api/videos)에서 호출하고 MP4를 로컬/R2에 저장" readonly />
-        </div>
-      </div>
-
-      <div class="preview-box" id="previewBox">
-        <img id="previewImg" alt="시작 프레임 미리보기" />
-        <div>
-          <div id="previewName" style="font-size:0.88rem;font-weight:600;"></div>
-          <button type="button" class="link-btn" id="removeFrameBtn">이미지 제거</button>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button type="button" class="secondary" id="applyBuilderBtn">빌더 문구 프롬프트에 추가</button>
-        <button type="submit" class="primary" id="submitBtn">영상 생성 시작</button>
-      </div>
-    </form>
-
-    <div class="section-head">
-      <h2 style="margin:0;font-size:1.1rem;">생성 기록</h2>
-      <span id="countLabel" class="sub">0개</span>
+    <div class="tabs">
+      <button class="tab active" id="tabPrompt" type="button">1. 실사 프롬프트 (최상 퀄리티)</button>
+      <button class="tab" id="tabRender" type="button">2. 단독 영상 렌더 (No API)</button>
     </div>
 
-    <section class="jobs" id="jobsList"></section>
+    <!-- TAB 1: 프롬프트 빌더 -->
+    <section id="panelPrompt">
+      <div class="card">
+        <label>장면 프리셋 (누르면 1·2단계 자동 세팅)</label>
+        <div class="chips" id="presetChips">
+          <button type="button" class="chip" data-key="portrait">인물 (비 오는 카페)</button>
+          <button type="button" class="chip" data-key="landscape">풍경 (해안 드론)</button>
+          <button type="button" class="chip" data-key="product">제품 (아이스 에스프레소)</button>
+          <button type="button" class="chip" data-key="neon">야간 네온 골목</button>
+        </div>
 
-    <details>
-      <summary>사용법 및 파일 저장 팁</summary>
-      <p style="margin:10px 0 0;">
-        이 내용을 <code>minimax-solo-studio.html</code>로 저장한 뒤 브라우저에서 바로 열 수 있습니다.
-        실제 API 호출은 <code>POST /api/videos</code>와 <code>GET /api/videos/:taskId</code>를 사용하며,
-        백엔드 연결 전에는 상단 <strong>데모 모드(Mock)</strong>로 UI와 폴링 동작을 확인할 수 있습니다.
-      </p>
-    </details>
+        <label for="imgPrompt">1단계 — 초실사 첫 프레임 이미지 프롬프트</label>
+        <textarea id="imgPrompt"></textarea>
+        <button class="btn sec" type="button" id="copyImgBtn">1단계 이미지 프롬프트 복사</button>
+
+        <label for="vidPrompt">2단계 — I2V 영상 변환 프롬프트 (Hailuo / Kling / Luma)</label>
+        <textarea id="vidPrompt"></textarea>
+        <button class="btn" type="button" id="copyVidBtn">2단계 I2V 프롬프트 복사</button>
+      </div>
+
+      <div class="card" style="font-size:0.84rem;color:var(--muted);line-height:1.55;">
+        <strong style="color:var(--text);">모바일 최상 퀄리티 팁</strong><br />
+        • 1단계 이미지와 2단계 영상 비율을 동일하게 맞추세요 (쇼츠 `9:16` / 가로 `16:9`).<br />
+        • 한 컷에 한 동작만 지시하고, 여러 컷을 CapCut 등으로 이어 붙이면 훨씬 자연스럽습니다.<br />
+        • `8k`, `masterpiece` 대신 `natural skin texture`, `35mm film grain`, `shallow depth of field`를 쓰세요.
+      </div>
+    </section>
+
+    <!-- TAB 2: 단독 Canvas + MediaRecorder 렌더러 -->
+    <section id="panelRender" class="hidden">
+      <div class="card">
+        <div class="canvas-wrap">
+          <canvas id="canvas" width="720" height="1280"></canvas>
+        </div>
+        <div class="status" id="status">대기 중 (미리보기 재생 중)</div>
+        <video id="resultVideo" controls playsinline></video>
+        <a id="downloadLink" class="dl-link" download="minimax-solo-render.webm">완성된 WebM 영상 저장</a>
+      </div>
+
+      <div class="card">
+        <label for="imgInput">시작 이미지 업로드 (선택 — I2V 모션)</label>
+        <input type="file" id="imgInput" accept="image/*" />
+
+        <div class="row2">
+          <div>
+            <label for="aspect">화면 비율</label>
+            <select id="aspect">
+              <option value="9:16" selected>9:16 (모바일/쇼츠)</option>
+              <option value="16:9">16:9 (가로)</option>
+            </select>
+          </div>
+          <div>
+            <label for="motion">카메라 무빙</label>
+            <select id="motion">
+              <option value="dolly">슬로우 돌리인</option>
+              <option value="pan">좌우 패닝</option>
+              <option value="shake">핸드헬드 쉐이크</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="mood">분위기 효과</label>
+            <select id="mood">
+              <option value="rain">비 + 네온 보케</option>
+              <option value="golden">골든아워 그레인</option>
+              <option value="clean">깔끔 (그레인만)</option>
+            </select>
+          </div>
+          <div>
+            <label for="duration">영상 길이</label>
+            <select id="duration">
+              <option value="5">5초</option>
+              <option value="8" selected>8초</option>
+              <option value="12">12초</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="intensity">이펙트 강도: <span id="intensityVal">0.65</span></label>
+        <input type="range" id="intensity" min="0" max="1" step="0.05" value="0.65" />
+
+        <div class="row2">
+          <button class="btn sec" type="button" id="clearImgBtn">이미지 제거</button>
+          <button class="btn" type="button" id="renderBtn">영상 녹화/생성</button>
+        </div>
+      </div>
+    </section>
   </div>
 
+  <div class="toast" id="toast">복사되었습니다</div>
+
   <script>
-    const STORAGE_KEY = "minimax_solo_jobs_v1";
-    const DEMO_VIDEO = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+    const PRESETS = {
+      portrait: {
+        img: "Candid 35mm photograph, a Korean woman in her late 20s standing by a rainy cafe window, soft overcast daylight illuminating her face, natural skin texture, pores, stray hairs, wearing a dark wool coat, subtle film grain, shot on Sony A7R V, 50mm f/1.8, shallow depth of field, photorealistic, unedited raw look",
+        vid: "Slow dolly-in, she blinks slowly and turns her head gently toward the camera with a calm expression, subtle breathing, rain droplets sliding down the window glass, warm reflections flickering slightly, natural motion blur, stable lighting, no morphing",
+      },
+      landscape: {
+        img: "Aerial wide-angle photograph of a rugged volcanic coastline at golden hour, dramatic storm clouds opening with sun rays hitting the ocean, crisp white sea spray on dark wet basalt rocks, natural colors, high dynamic range, shot on Hasselblad L2D-20c, photorealistic",
+        vid: "Smooth slow drone orbit to the right, ocean waves crashing against dark rocks with realistic white sea spray, clouds drifting gently across the sky, sunlight shimmering on water surface, steady exposure, cinematic 24fps look",
+      },
+      product: {
+        img: "Commercial studio macro photograph of a freshly poured iced espresso in a clear crystal glass on a dark slate table, swirling milk clouds, tiny condensation water droplets on the glass, dramatic warm rim lighting, deep shadows, 85mm macro lens, f/2.8, photorealistic",
+        vid: "Static tripod shot with subtle slow push-in, dark espresso gently swirling and blending with milk inside the glass, tiny condensation droplets slowly rolling down the side, warm light glinting on ice cubes, crisp reflections, no distortion",
+      },
+      neon: {
+        img: "35mm film photograph of a quiet rain-soaked alley at night in Seoul, wet asphalt reflecting soft neon blue and amber signs, steam rising subtly from a street vent, lone silhouette in the far background holding a clear umbrella, moody natural contrast, Leica M11, 35mm f/1.4, raw grain",
+        vid: "Subtle handheld camera movement forward, steady rain falling through streetlight beams, neon reflections rippling across puddles on wet asphalt, gentle steam drifting upward from the vent, realistic motion blur, stable exposure",
+      },
+    };
 
-    const form = document.getElementById("studioForm");
-    const promptEl = document.getElementById("prompt");
-    const lensPresetEl = document.getElementById("lensPreset");
-    const lightPresetEl = document.getElementById("lightPreset");
-    const applyBuilderBtn = document.getElementById("applyBuilderBtn");
-    const modelEl = document.getElementById("model");
-    const durationEl = document.getElementById("duration");
-    const resolutionEl = document.getElementById("resolution");
-    const apiBaseEl = document.getElementById("apiBase");
-    const fileEl = document.getElementById("firstFrame");
-    const previewBox = document.getElementById("previewBox");
-    const previewImg = document.getElementById("previewImg");
-    const previewName = document.getElementById("previewName");
-    const removeFrameBtn = document.getElementById("removeFrameBtn");
-    const submitBtn = document.getElementById("submitBtn");
-    const demoModeEl = document.getElementById("demoMode");
-    const exportBtn = document.getElementById("exportBtn");
-    const importBtn = document.getElementById("importBtn");
-    const importFile = document.getElementById("importFile");
-    const clearBtn = document.getElementById("clearBtn");
-    const jobsList = document.getElementById("jobsList");
-    const countLabel = document.getElementById("countLabel");
+    const toastEl = document.getElementById("toast");
+    const showToast = (msg) => {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1600);
+    };
 
-    let jobs = loadJobs();
-    let previewObjectUrl = null;
+    // 탭 전환
+    const tabPrompt = document.getElementById("tabPrompt");
+    const tabRender = document.getElementById("tabRender");
+    const panelPrompt = document.getElementById("panelPrompt");
+    const panelRender = document.getElementById("panelRender");
 
-    function loadJobs() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-      catch { return []; }
-    }
-
-    function saveJobs() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs.slice(0, 100)));
-    }
-
-    function apiUrl(path) {
-      const base = apiBaseEl.value.trim().replace(/\/+$/, "");
-      return `${base}${path}`;
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function render() {
-      countLabel.textContent = `${jobs.length}개`;
-      if (!jobs.length) {
-        jobsList.innerHTML = `<div class="card" style="grid-column:1/-1;color:var(--muted);">아직 생성된 영상이 없습니다. 프롬프트를 입력해 시작해 보세요.</div>`;
-        return;
-      }
-
-      jobsList.innerHTML = jobs.map((job) => `
-        <article class="job" data-task-id="${escapeHtml(job.taskId)}">
-          <div class="job-top">
-            <span>${escapeHtml(job.model)} · ${job.duration}s · ${escapeHtml(job.resolution)}${job.hasFrame ? " · I2V" : ""}</span>
-            <span class="badge ${escapeHtml(job.status)}">${escapeHtml(job.status)}</span>
-          </div>
-          <p class="job-prompt">${escapeHtml(job.prompt)}</p>
-          ${job.status === "completed" && job.videoUrl
-            ? `<video src="${escapeHtml(job.videoUrl)}" controls playsinline preload="metadata"></video>`
-            : job.status === "failed"
-              ? `<div style="color:var(--err);font-size:0.84rem;">오류: ${escapeHtml(job.error || "생성 실패")}</div>`
-              : `<div style="color:var(--muted);font-size:0.84rem;">작업 ID: <code>${escapeHtml(job.taskId)}</code> · 상태 확인 중...</div>`
-          }
-          <div class="job-foot">
-            <span>${new Date(job.createdAt).toLocaleTimeString("ko-KR")}</span>
-            <div>
-              ${job.status === "processing" ? `<button type="button" class="link-btn" data-poll="${escapeHtml(job.taskId)}">지금 확인</button> ` : ""}
-              <button type="button" class="link-btn" data-del="${escapeHtml(job.taskId)}">삭제</button>
-            </div>
-          </div>
-        </article>
-      `).join("");
-    }
-
-    function clearPreview() {
-      fileEl.value = "";
-      if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
-      previewObjectUrl = null;
-      previewBox.classList.remove("active");
-    }
-
-    fileEl.addEventListener("change", () => {
-      const file = fileEl.files?.[0];
-      if (!file) return clearPreview();
-      if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
-      previewObjectUrl = URL.createObjectURL(file);
-      previewImg.src = previewObjectUrl;
-      previewName.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
-      previewBox.classList.add("active");
+    tabPrompt.addEventListener("click", () => {
+      tabPrompt.classList.add("active");
+      tabRender.classList.remove("active");
+      panelPrompt.classList.remove("hidden");
+      panelRender.classList.add("hidden");
     });
 
-    removeFrameBtn.addEventListener("click", clearPreview);
+    tabRender.addEventListener("click", () => {
+      tabRender.classList.add("active");
+      tabPrompt.classList.remove("active");
+      panelRender.classList.remove("hidden");
+      panelPrompt.classList.add("hidden");
+    });
 
-    document.querySelectorAll("#presets .chip").forEach((chip) => {
+    // 프롬프트 프리셋 & 복사
+    const imgPrompt = document.getElementById("imgPrompt");
+    const vidPrompt = document.getElementById("vidPrompt");
+
+    function applyPreset(key) {
+      imgPrompt.value = PRESETS[key].img;
+      vidPrompt.value = PRESETS[key].vid;
+    }
+    applyPreset("portrait");
+
+    document.querySelectorAll("#presetChips .chip").forEach((chip) => {
       chip.addEventListener("click", () => {
-        promptEl.value = chip.dataset.prompt || "";
-        promptEl.focus();
+        applyPreset(chip.dataset.key);
+        showToast("프리셋 적용됨");
       });
     });
 
-    applyBuilderBtn.addEventListener("click", () => {
-      const parts = [promptEl.value.trim(), lensPresetEl.value, lightPresetEl.value].filter(Boolean);
-      promptEl.value = parts.join(", ");
-      promptEl.focus();
-    });
-
-    exportBtn.addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(jobs, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `minimax-jobs-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    importBtn.addEventListener("click", () => importFile.click());
-    importFile.addEventListener("change", async () => {
-      const file = importFile.files?.[0];
-      if (!file) return;
+    async function copyText(text, label) {
       try {
-        const parsed = JSON.parse(await file.text());
-        if (!Array.isArray(parsed)) throw new Error("배열 형식의 JSON이 아닙니다.");
-        jobs = parsed;
-        saveJobs();
-        render();
-      } catch (err) {
-        alert(`불러오기 실패: ${err.message}`);
-      } finally {
-        importFile.value = "";
+        await navigator.clipboard.writeText(text);
+        showToast(`${label} 복사됨`);
+      } catch {
+        showToast("복사 실패 — 직접 선택해 복사하세요");
       }
+    }
+
+    document.getElementById("copyImgBtn").addEventListener("click", () => copyText(imgPrompt.value, "1단계 프롬프트"));
+    document.getElementById("copyVidBtn").addEventListener("click", () => copyText(vidPrompt.value, "2단계 I2V 프롬프트"));
+
+    // 단독 Canvas 렌더러
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const imgInput = document.getElementById("imgInput");
+    const aspectEl = document.getElementById("aspect");
+    const motionEl = document.getElementById("motion");
+    const moodEl = document.getElementById("mood");
+    const durationEl = document.getElementById("duration");
+    const intensityEl = document.getElementById("intensity");
+    const intensityVal = document.getElementById("intensityVal");
+    const clearImgBtn = document.getElementById("clearImgBtn");
+    const renderBtn = document.getElementById("renderBtn");
+    const statusEl = document.getElementById("status");
+    const resultVideo = document.getElementById("resultVideo");
+    const downloadLink = document.getElementById("downloadLink");
+
+    let bgImage = null;
+
+    function syncAspect() {
+      if (aspectEl.value === "9:16") {
+        canvas.width = 720;
+        canvas.height = 1280;
+      } else {
+        canvas.width = 1280;
+        canvas.height = 720;
+      }
+    }
+    aspectEl.addEventListener("change", syncAspect);
+
+    intensityEl.addEventListener("input", () => {
+      intensityVal.textContent = intensityEl.value;
     });
 
-    clearBtn.addEventListener("click", () => {
-      jobs = [];
-      saveJobs();
-      render();
+    imgInput.addEventListener("change", () => {
+      const f = imgInput.files?.[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        bgImage = img;
+        showToast("이미지 불러옴");
+      };
+      img.src = URL.createObjectURL(f);
     });
 
-    async function pollJob(taskId) {
-      const idx = jobs.findIndex((j) => j.taskId === taskId);
-      if (idx < 0) return;
-      const current = jobs[idx];
-      if (current.status !== "processing") return;
+    clearImgBtn.addEventListener("click", () => {
+      imgInput.value = "";
+      bgImage = null;
+    });
 
-      if (demoModeEl.checked) {
-        if (Date.now() - new Date(current.createdAt).getTime() >= 6000) {
-          jobs[idx] = { ...current, status: "completed", videoUrl: DEMO_VIDEO };
-          saveJobs();
-          render();
+    const drops = Array.from({ length: 120 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      len: 14 + Math.random() * 20,
+      spd: 0.012 + Math.random() * 0.016,
+    }));
+
+    const bokeh = Array.from({ length: 20 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 18 + Math.random() * 44,
+      vx: (Math.random() - 0.5) * 0.0005,
+      vy: (Math.random() - 0.5) * 0.0005,
+    }));
+
+    const grainCanvas = document.createElement("canvas");
+    grainCanvas.width = 128;
+    grainCanvas.height = 128;
+    const gctx = grainCanvas.getContext("2d");
+
+    function updateGrain() {
+      const img = gctx.createImageData(128, 128);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.random() * 255;
+        img.data[i] = v;
+        img.data[i + 1] = v;
+        img.data[i + 2] = v;
+        img.data[i + 3] = 22;
+      }
+      gctx.putImageData(img, 0, 0);
+    }
+
+    function drawFrame(t) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const motion = motionEl.value;
+      const mood = moodEl.value;
+      const intensity = Number(intensityEl.value);
+
+      let ox = 0, oy = 0, scale = 1.05;
+      if (motion === "dolly") scale = 1.04 + (Math.sin(t * 0.0007) + 1) * 0.06;
+      if (motion === "pan") ox = Math.sin(t * 0.0008) * (w * 0.04);
+      if (motion === "shake") {
+        ox = Math.sin(t * 0.016) * 6 * intensity;
+        oy = Math.cos(t * 0.021) * 6 * intensity;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (bgImage) {
+        const ratio = Math.max(w / bgImage.width, h / bgImage.height) * scale;
+        const dw = bgImage.width * ratio;
+        const dh = bgImage.height * ratio;
+        ctx.drawImage(bgImage, (w - dw) / 2 + ox, (h - dh) / 2 + oy, dw, dh);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        if (mood === "golden") {
+          g.addColorStop(0, "#241320");
+          g.addColorStop(0.55, "#8f3b2b");
+          g.addColorStop(1, "#f2a65a");
+        } else {
+          g.addColorStop(0, "#090d16");
+          g.addColorStop(0.6, "#16243d");
+          g.addColorStop(1, "#2a1b3d");
         }
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      if (mood === "rain") {
+        bokeh.forEach((b, i) => {
+          b.x = (b.x + b.vx + 1) % 1;
+          b.y = (b.y + b.vy + 1) % 1;
+          ctx.beginPath();
+          ctx.arc(b.x * w, b.y * h, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0
+            ? `rgba(255,190,120,${0.06 * intensity})`
+            : `rgba(110,190,255,${0.06 * intensity})`;
+          ctx.fill();
+        });
+
+        ctx.strokeStyle = `rgba(215,235,255,${0.36 * intensity})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        drops.forEach((d) => {
+          d.y += d.spd;
+          d.x -= d.spd * 0.16;
+          if (d.y > 1.05) { d.y = -0.05; d.x = Math.random() * 1.15; }
+          const px = d.x * w;
+          const py = d.y * h;
+          ctx.moveTo(px, py);
+          ctx.lineTo(px - d.len * 0.16, py + d.len);
+        });
+        ctx.stroke();
+      }
+
+      if (intensity > 0.05) {
+        if (Math.floor(t / 90) % 2 === 0) updateGrain();
+        const pat = ctx.createPattern(grainCanvas, "repeat");
+        if (pat) {
+          ctx.globalAlpha = 0.34 * intensity;
+          ctx.fillStyle = pat;
+          ctx.fillRect(0, 0, w, h);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.72);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.62)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+
+      requestAnimationFrame(drawFrame);
+    }
+    requestAnimationFrame(drawFrame);
+
+    renderBtn.addEventListener("click", () => {
+      if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+        statusEl.textContent = "이 브라우저는 영상 녹화를 지원하지 않습니다 (최신 Chrome/Safari 권장).";
         return;
       }
 
-      try {
-        const res = await fetch(apiUrl(`/api/videos/${encodeURIComponent(taskId)}`));
-        if (!res.ok) return;
-        const data = await res.json();
-        const nextStatus = data.status || current.status;
-        const nextUrl = data.videoUrl || data.output_video_url || current.videoUrl;
+      const sec = Number(durationEl.value);
+      const stream = canvas.captureStream(30);
+      const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+        ? "video/webm;codecs=vp9"
+        : "video/webm";
+      const recorder = new MediaRecorder(stream, { mimeType: mime });
+      const chunks = [];
 
-        jobs[idx] = {
-          ...current,
-          status: nextStatus === "completed" && nextUrl ? "completed" : nextStatus === "failed" ? "failed" : "processing",
-          videoUrl: nextUrl,
-          error: data.error || data.error_message,
-        };
-        saveJobs();
-        render();
-      } catch {}
-    }
+      recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mime });
+        const url = URL.createObjectURL(blob);
+        resultVideo.src = url;
+        resultVideo.style.display = "block";
+        downloadLink.href = url;
+        downloadLink.style.display = "block";
+        statusEl.textContent = `완료! (${sec}초 WebM 생성됨)`;
+        renderBtn.disabled = false;
+      };
 
-    jobsList.addEventListener("click", (e) => {
-      const target = e.target;
-      if (!(target instanceof HTMLElement)) return;
-      if (target.dataset.poll) pollJob(target.dataset.poll);
-      if (target.dataset.del) {
-        jobs = jobs.filter((j) => j.taskId !== target.dataset.del);
-        saveJobs();
-        render();
-      }
+      renderBtn.disabled = true;
+      resultVideo.style.display = "none";
+      downloadLink.style.display = "none";
+      statusEl.textContent = `녹화 중... (${sec}초)`;
+      recorder.start();
+      setTimeout(() => recorder.stop(), sec * 1000);
     });
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const prompt = promptEl.value.trim();
-      if (!prompt) return alert("프롬프트를 입력하세요.");
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "등록 중...";
-
-      const model = modelEl.value;
-      const duration = Number(durationEl.value);
-      const resolution = resolutionEl.value;
-      const file = fileEl.files?.[0] || null;
-
-      try {
-        let taskId;
-        if (demoModeEl.checked) {
-          taskId = `demo_${Date.now().toString(36)}`;
-        } else {
-          const fd = new FormData();
-          fd.append("prompt", prompt);
-          fd.append("model", model);
-          fd.append("duration", String(duration));
-          fd.append("resolution", resolution);
-          if (file) fd.append("firstFrame", file);
-
-          const res = await fetch(apiUrl("/api/videos"), { method: "POST", body: fd });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || "생성 요청 실패");
-          taskId = data.taskId || data.task_id;
-          if (!taskId) throw new Error("taskId를 받지 못했습니다.");
-        }
-
-        jobs.unshift({
-          taskId,
-          prompt,
-          model,
-          duration,
-          resolution,
-          hasFrame: Boolean(file),
-          status: "processing",
-          createdAt: new Date().toISOString(),
-        });
-        saveJobs();
-        render();
-        promptEl.value = "";
-        clearPreview();
-      } catch (err) {
-        alert(`오류: ${err.message}`);
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "영상 생성 시작";
-      }
-    });
-
-    setInterval(() => {
-      jobs.filter((j) => j.status === "processing").forEach((j) => pollJob(j.taskId));
-    }, 4000);
-
-    render();
   </script>
 </body>
 </html>
