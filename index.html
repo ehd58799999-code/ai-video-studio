@@ -1337,26 +1337,13 @@
     }
 
     function writeClipboard(text) {
-      // 1) Mobile WebViews (Pickle mini-app 포함): 선택 영역 + execCommand 가 가장 확실합니다.
-      if (legacyCopy(text)) return Promise.resolve("exec");
-      // 2) 일반 브라우저 보조 경로
-      if (navigator.clipboard && window.isSecureContext) {
-        try {
-          return navigator.clipboard.writeText(text).then(function () { return "clipboard"; }, function () { return "none"; });
-        } catch (e) {}
-      }
-      return Promise.resolve("none");
+      // 모바일 WebView · Pickle 미니앱에서도 동작하는 선택 영역 + execCommand 경로만 사용합니다.
+      // (브라우저 비동기 Clipboard API 는 이 화면들에서 동작하지 않아 의존하지 않음)
+      return Promise.resolve(legacyCopy(text) ? "exec" : "none");
     }
 
     function syncCopy(text) {
-      if (legacyCopy(text)) return true;
-      if (navigator.clipboard && window.isSecureContext) {
-        try {
-          navigator.clipboard.writeText(text).then(function () {}, function () {});
-          return true;
-        } catch (e) {}
-      }
-      return false;
+      return legacyCopy(text);
     }
 
     function prepareCopyText(which) {
