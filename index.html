@@ -505,6 +505,48 @@
     .audio-status { font-size: 0.63rem; color: var(--muted); line-height: 1.4; word-break: break-word; }
     .audio-meta .slider-row { margin-top: 0; }
 
+    /* ---------- v4 : per-scene duration & motion + audio fade & preview ---------- */
+    .scene-dur {
+      position: absolute; top: 5px; right: 5px;
+      padding: 2px 6px; border-radius: 999px; font-size: 0.55rem; font-weight: 800; letter-spacing: 0.01em;
+      color: #eaf2ff; background: rgba(5, 8, 16, 0.74); border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); pointer-events: none;
+    }
+    .scene-motion-tag {
+      position: absolute; right: 5px; bottom: 5px;
+      padding: 2px 6px; border-radius: 999px; font-size: 0.5rem; font-weight: 800; letter-spacing: 0.01em;
+      color: #061018; background: linear-gradient(135deg, #7dd3fc, #a5b4fc);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); pointer-events: none;
+    }
+    .scene-item.has-motion { border-color: rgba(125, 211, 252, 0.55); }
+    .scene-setting-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-width: 0; }
+    .scene-setting-label { flex: none; width: 64px; font-size: 0.63rem; font-weight: 700; color: var(--muted); letter-spacing: -0.01em; }
+    .scene-dur-row { gap: 5px; flex-wrap: wrap; margin-top: 0; flex: 1; min-width: 0; }
+    .scene-dur-row .pill { min-height: 34px; padding: 5px 10px; font-size: 0.68rem; }
+    .scene-dur-row .pill .pill-main { font-size: 0.68rem; }
+    select.scene-motion-sel {
+      flex: 1; min-width: 0; min-height: 38px; margin-top: 0; padding: 7px 28px 7px 10px;
+      font-size: 0.7rem; font-weight: 700; color: var(--text);
+      appearance: none; -webkit-appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+      background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+    }
+    .scene-caption-box select.scene-motion-sel { margin-top: 0; }
+    select.scene-motion-sel option { background: #0d1220; color: #eef2ff; }
+    .scene-cap-label { display: block; margin-top: 10px; font-size: 0.63rem; font-weight: 700; color: var(--muted); }
+    .audio-preview-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 42px; width: 100%; border-radius: 11px; cursor: pointer;
+      border: 1px solid rgba(125, 211, 252, 0.42); background: rgba(56, 189, 248, 0.10); color: #e0f2fe;
+      font-size: 0.73rem; font-weight: 700; letter-spacing: -0.01em;
+    }
+    .audio-preview-btn:active { transform: scale(0.98); }
+    .audio-preview-btn:disabled { opacity: 0.4; cursor: default; }
+    .audio-preview-btn.playing { border-color: rgba(251, 113, 133, 0.55); background: rgba(251, 113, 133, 0.12); color: #ffe4e6; }
+    .audio-fade-row { margin-top: 8px; padding: 0 2px; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+    .audio-fade-row .micro { margin-top: -4px; }
+
     /* ---------- guide tab ---------- */
     .site-card {
       display: flex; flex-direction: column; gap: 11px; padding: 14px; margin-bottom: 10px;
@@ -603,7 +645,7 @@
             <div class="brand-sub">Cinematic AI Video Studio · Mobile</div>
           </div>
         </div>
-        <span class="live-badge"><span class="live-dot"></span>LIVE · v3</span>
+        <span class="live-badge"><span class="live-dot"></span>LIVE · v4</span>
       </div>
       <nav class="seg" role="tablist" aria-label="스튜디오 모드">
         <button type="button" class="seg-btn active" data-tab="prompt" role="tab" aria-selected="true">
@@ -789,7 +831,16 @@
               <div class="group-label">스토리보드 장면 <span class="hint" id="sceneCountLabel">0 / 6 장면</span></div>
               <div class="scene-strip" id="sceneStrip"></div>
               <div class="scene-caption-box hidden" id="sceneCaptionWrap">
-                <div class="group-label">장면 <span id="sceneCaptionNum" class="scene-cap-num">1</span> 캡션 <span class="hint">Scene Caption</span></div>
+                <div class="group-label">장면 <span id="sceneCaptionNum" class="scene-cap-num">1</span> 설정 <span class="hint">Duration · Motion · Caption</span></div>
+                <div class="scene-setting-row">
+                  <span class="scene-setting-label">씬 길이(초)</span>
+                  <div class="pill-row scene-dur-row" id="sceneDurRow" role="group" aria-label="씬 길이"></div>
+                </div>
+                <div class="scene-setting-row">
+                  <span class="scene-setting-label">씬 모션</span>
+                  <select class="hook-input scene-motion-sel" id="sceneMotionSel" aria-label="씬 모션"></select>
+                </div>
+                <label class="scene-cap-label" for="sceneCaptionInput">장면 캡션</label>
                 <input type="text" class="hook-input" id="sceneCaptionInput" maxlength="60" placeholder="선택한 장면 하단에 표시할 짧은 캡션 (선택)" aria-label="장면 캡션" autocomplete="off" />
               </div>
               <div class="micro" style="margin-top:2px">썸네일을 탭해 장면 선택 · ‹ › 로 순서 변경 · ✕ 로 삭제 · 여러 장 한 번에 업로드 가능</div>
@@ -818,6 +869,14 @@
                   <input type="range" id="audioVolume" min="0" max="100" step="1" value="80" aria-label="오디오 볼륨" />
                   <span class="slider-val" id="audioVolumeVal">80%</span>
                 </div>
+                <button type="button" class="audio-preview-btn" id="audioPreviewBtn" aria-label="오디오 미리 듣기" aria-pressed="false" disabled>▶ 미리 듣기</button>
+              </div>
+              <div class="audio-fade-row">
+                <label class="switch-row" for="audioFadeToggle" style="min-height:44px">
+                  <span>오디오 페이드 인/아웃 (0.5초)</span>
+                  <input type="checkbox" class="switch" id="audioFadeToggle" checked />
+                </label>
+                <div class="micro">클립 시작 0.5초 페이드 인 · 끝 0.5초 페이드 아웃 · 짧은 클립(1.5초 미만)은 자동으로 줄여요</div>
               </div>
             </div>
 
@@ -845,6 +904,7 @@
             <div class="group">
               <div class="group-label">영상 길이 <span class="hint">Duration</span></div>
               <div class="pill-row" id="renderDuration"></div>
+              <div class="micro" id="durationHint">장면이 없을 때 데모 클립 길이 (3 / 5 / 8초)</div>
             </div>
             <div class="group">
               <div class="group-label">쇼츠 훅 자막 오버레이 <span class="hint">Hook Overlay</span></div>
@@ -968,7 +1028,7 @@
               </li>
               <li>
                 <span class="step-no">3</span>
-                <div class="step-body"><b>2단계 I2V 프롬프트로 영상으로 움직입니다.</b> 노트북이 없거나 바로 결과가 필요하면 <b>비디오 렌더러</b>에서 내 사진(최대 6장 스토리보드)에 무빙 · 컬러 그레이딩 · 훅 자막 · 씬별 캡션 · 배경 음악을 입혀 WebM으로 저장하세요.</div>
+                <div class="step-body"><b>2단계 I2V 프롬프트로 영상으로 움직입니다.</b> 노트북이 없거나 바로 결과가 필요하면 <b>비디오 렌더러</b>에서 내 사진(최대 6장 스토리보드)에 씬별 길이 · 모션 · 캡션 · 컬러 그레이딩 · 훅 자막 · 페이드가 들어간 배경 음악을 입혀 WebM으로 저장하세요.</div>
               </li>
             </ol>
           </section>
@@ -1002,13 +1062,14 @@
               <li>마음에 든 프롬프트는 <b>★ 저장</b>으로 내 라이브러리에 보관해 두면 다음 영상 만들 때 한 번에 불러올 수 있어요.</li>
               <li>장면 프리셋은 <b>전체 · 인물·라이프 · 제품·푸드 · 시네마·액션</b> 카테고리 필터로 골라 12종 중 원하는 장면만 빠르게 볼 수 있어요.</li>
               <li>스토리보드에서 <b>썸네일을 탭</b>하면 그 장면 전용 <b>씬 캡션</b>을 적을 수 있어요. 캡션은 그 장면 하단에만 표시되고, 훅 자막과 겹치면 자동으로 위로 피합니다.</li>
-              <li>비디오 렌더러에서 <b>오디오 파일</b>을 고르면 녹화된 WebM에 함께 믹싱돼요. 볼륨 슬라이더로 크기를 맞출 수 있고, 기기가 오디오 믹싱을 지원하지 않으면 영상만 조용히 녹화됩니다.</li>
+              <li>스토리보드에서 장면을 고르면 <b>씬 길이(1 · 1.5 · 2 · 3 · 4초)</b>와 <b>씬 모션</b>을 장면마다 따로 지정할 수 있어요. 전체 영상 길이는 씬 길이의 합이고, 썸네일 위에 길이 · 모션 배지로 표시됩니다.</li>
+              <li>비디오 렌더러에서 <b>오디오 파일</b>을 고르면 녹화된 WebM에 함께 믹싱돼요. <b>▶ 미리 듣기</b>로 페이드가 들어간 소리를 먼저 확인하고, <b>페이드 인/아웃 (0.5초)</b> 토글로 클립 시작과 끝을 부드럽게 다듬으세요. 기기가 오디오 믹싱을 지원하지 않으면 영상만 조용히 녹화됩니다.</li>
               <li>복사가 안 되는 앱에서는 프롬프트 상자를 <b>꾹 눌러 전체 선택 → 복사</b>하세요. 복사 버튼을 누르면 자동으로 선택해 드려요.</li>
               <li>비디오 렌더러는 업로드한 사진에 카메라 무빙 · LUT · 그레인을 입혀 기기 안에서 바로 WebM으로 저장해요. 인터넷이 없어도 동작합니다.</li>
             </ul>
           </section>
 
-          <div class="foot-note">MiniMax Solo Studio v3 · 100% 클라이언트 사이드 · 외부 CDN 없음<br />GitHub Pages &amp; Pickle 미니앱 오프라인 동일 동작</div>
+          <div class="foot-note">MiniMax Solo Studio v4 · 100% 클라이언트 사이드 · 외부 CDN 없음<br />GitHub Pages &amp; Pickle 미니앱 오프라인 동일 동작</div>
         </div>
       </div>
     </section>
@@ -1989,13 +2050,19 @@
     var supportsFilter = typeof ctx.filter === "string";
     var ASPECT_SIZES = { "9:16": [720, 1280], "16:9": [1280, 720], "1:1": [960, 960], "4:5": [864, 1080] };
     var MOTIONS = [
-      { key: "zoomIn", label: "Smooth Zoom-In", sub: "부드러운 줌인" },
-      { key: "zoomOut", label: "Slow Zoom-Out", sub: "느린 줌아웃" },
-      { key: "pan", label: "Pan Left ↔ Right", sub: "좌우 패닝" },
-      { key: "orbit", label: "Ken Burns Orbit", sub: "켄 번즈 오비트" },
-      { key: "handheld", label: "Subtle Handheld Shake", sub: "핸드헬드 셰이크" },
-      { key: "static", label: "Static Tripod", sub: "고정 트라이포드" }
+      { key: "zoomIn", label: "Smooth Zoom-In", sub: "부드러운 줌인", short: "줌인" },
+      { key: "zoomOut", label: "Slow Zoom-Out", sub: "느린 줌아웃", short: "줌아웃" },
+      { key: "pan", label: "Pan Left ↔ Right", sub: "좌우 패닝", short: "패닝" },
+      { key: "orbit", label: "Ken Burns Orbit", sub: "켄 번즈 오비트", short: "오비트" },
+      { key: "handheld", label: "Subtle Handheld Shake", sub: "핸드헬드 셰이크", short: "핸드헬드" },
+      { key: "static", label: "Static Tripod", sub: "고정 트라이포드", short: "고정" }
     ];
+    var SCENE_DURATIONS = [1, 1.5, 2, 3, 4];
+    var DEFAULT_SCENE_DUR = 1.5;
+    function findMotion(key) {
+      for (var mi = 0; mi < MOTIONS.length; mi++) if (MOTIONS[mi].key === key) return MOTIONS[mi];
+      return null;
+    }
     var LUTS = [
       {
         key: "original", label: "Original", sub: "원본",
@@ -2062,7 +2129,8 @@
     var rState = {
       aspect: "9:16", motion: "zoomIn", lut: "original", effect: "none",
       grain: true, letterbox: false, duration: 5, intensity: 0.7,
-      transition: "crossfade", hookTitle: "", hookSub: "", hookPos: "bottom", hookStyle: "cinema", hookFade: true
+      transition: "crossfade", hookTitle: "", hookSub: "", hookPos: "bottom", hookStyle: "cinema", hookFade: true,
+      audioFade: true
     };
 
     function loadRenderState() {
@@ -2090,6 +2158,7 @@
       var hy = store.get("r.hookStyle");
       if (hy && HOOK_STYLES.some(function (x) { return x.key === hy; })) rState.hookStyle = hy;
       if (store.get("r.hookFade") === "0") rState.hookFade = false;
+      if (store.get("r.audioFade") === "0") rState.audioFade = false;
     }
     function saveRenderState() {
       store.set("r.aspect", rState.aspect);
@@ -2106,6 +2175,7 @@
       store.set("r.hookPos", rState.hookPos);
       store.set("r.hookStyle", rState.hookStyle);
       store.set("r.hookFade", rState.hookFade ? "1" : "0");
+      store.set("r.audioFade", rState.audioFade ? "1" : "0");
     }
 
     function findLut(key) {
@@ -2215,6 +2285,8 @@
     var hookTitleEl = $("hookTitle");
     var hookSubEl = $("hookSub");
     var hookFadeToggle = $("hookFadeToggle");
+    var audioFadeToggleEl = $("audioFadeToggle");
+    var durationHintEl = $("durationHint");
 
     function syncRenderUI() {
       Array.prototype.forEach.call(document.querySelectorAll("[data-rgroup]"), function (b) {
@@ -2231,6 +2303,7 @@
       hookTitleEl.value = rState.hookTitle || "";
       hookSubEl.value = rState.hookSub || "";
       hookFadeToggle.checked = !!rState.hookFade;
+      audioFadeToggleEl.checked = !!rState.audioFade;
       var s = ASPECT_SIZES[rState.aspect];
       canvasSizeEl.textContent = s[0] + " × " + s[1] + " · " + rState.aspect;
       updateSceneSummary();
@@ -2280,8 +2353,19 @@
       saveHookDebounced();
     });
     hookFadeToggle.addEventListener("change", function () {
+      if (recording) { hookFadeToggle.checked = !!rState.hookFade; showToast("렌더 중에는 자막을 바꿀 수 없어요"); return; }
       rState.hookFade = hookFadeToggle.checked;
       saveRenderState();
+    });
+    audioFadeToggleEl.addEventListener("change", function () {
+      if (recording) {
+        audioFadeToggleEl.checked = !!rState.audioFade;
+        showToast("렌더 중에는 오디오 설정을 바꿀 수 없어요");
+        return;
+      }
+      rState.audioFade = audioFadeToggleEl.checked;
+      saveRenderState();
+      showToast(rState.audioFade ? "오디오 페이드 인/아웃 켬 · 0.5초" : "오디오 페이드 인/아웃 끔", 1400);
     });
 
     /* ---------- storyboard scenes (v2 multi-image, up to 6) ---------- */
@@ -2298,33 +2382,128 @@
     var sceneCaptionWrap = $("sceneCaptionWrap");
     var sceneCaptionNum = $("sceneCaptionNum");
     var sceneCaptionInput = $("sceneCaptionInput");
+    var sceneDurRow = $("sceneDurRow");
+    var sceneMotionSel = $("sceneMotionSel");
+
+    /* ---------- v4 : per-scene duration & motion helpers ---------- */
+    function sceneDurOf(sc) {
+      var d = sc ? Number(sc.duration) : NaN;
+      return SCENE_DURATIONS.indexOf(d) !== -1 ? d : DEFAULT_SCENE_DUR;
+    }
+    function sceneMotionOf(sc) {
+      var m = sc && sc.motion;
+      return m && findMotion(m) ? m : "";
+    }
+    function totalSceneDuration() {
+      var total = 0;
+      for (var i = 0; i < scenes.length; i++) total += sceneDurOf(scenes[i]);
+      return total;
+    }
+    function effectiveDuration() {
+      return scenes.length ? totalSceneDuration() : rState.duration;
+    }
+    function effectiveDurationMs() { return effectiveDuration() * 1000; }
+    function formatDurLabel(sec) {
+      var v = Math.round(Number(sec) * 100) / 100;
+      return String(v);
+    }
+    function motionShortLabel(key) {
+      var m = findMotion(key);
+      return m ? (m.short || m.label) : "";
+    }
+
+    SCENE_DURATIONS.forEach(function (d) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill";
+      b.setAttribute("data-sdur", String(d));
+      b.setAttribute("aria-pressed", "false");
+      b.textContent = d + "s";
+      b.addEventListener("click", function () { setSceneDuration(d); });
+      sceneDurRow.appendChild(b);
+    });
+    (function () {
+      var o0 = document.createElement("option");
+      o0.value = "";
+      o0.textContent = "전역 설정 따름";
+      sceneMotionSel.appendChild(o0);
+      MOTIONS.forEach(function (m) {
+        var o = document.createElement("option");
+        o.value = m.key;
+        o.textContent = m.label + " · " + m.sub;
+        sceneMotionSel.appendChild(o);
+      });
+    })();
 
     function updateSceneSummary() {
       if (!scenes.length) {
         imgFileName.textContent = "사진 없이도 데모 장면으로 미리보기 · 렌더 가능";
+        if (durationHintEl) durationHintEl.textContent = "장면이 없을 때 데모 클립 길이 (3 / 5 / 8초)";
         return;
       }
       var n = scenes.length;
-      var per = rState.duration / n;
-      var txt = n + "개 장면 · 씬당 " + (Math.round(per * 10) / 10) + "초";
+      var total = totalSceneDuration();
+      var txt = n + "개 장면 · 총 " + formatDurLabel(total) + "초";
       if (n > 1) txt += " · " + findTransition(rState.transition).label;
       var caps = scenes.filter(function (s) { return s && s.caption && s.caption.trim(); }).length;
       if (caps) txt += " · 캡션 " + caps;
       imgFileName.textContent = txt;
+      if (durationHintEl) durationHintEl.textContent = "스토리보드 장면이 있으면 씬별 길이 합산이 적용돼요 · 현재 총 " + formatDurLabel(total) + "초";
     }
 
     function syncSceneCaptionUI() {
       var has = selectedScene >= 0 && selectedScene < scenes.length;
       sceneCaptionWrap.classList.toggle("hidden", !has);
       if (has) {
+        var sc = scenes[selectedScene];
         sceneCaptionNum.textContent = String(selectedScene + 1);
-        if (sceneCaptionInput.value !== (scenes[selectedScene].caption || "")) {
-          sceneCaptionInput.value = scenes[selectedScene].caption || "";
+        if (sceneCaptionInput.value !== (sc.caption || "")) {
+          sceneCaptionInput.value = sc.caption || "";
         }
-      } else if (sceneCaptionInput.value !== "") {
-        sceneCaptionInput.value = "";
+        var d = sceneDurOf(sc);
+        Array.prototype.forEach.call(sceneDurRow.children, function (b) {
+          var on = b.getAttribute("data-sdur") === String(d);
+          b.classList.toggle("selected", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        var m = sceneMotionOf(sc);
+        if (sceneMotionSel.value !== m) sceneMotionSel.value = m;
+      } else {
+        if (sceneCaptionInput.value !== "") sceneCaptionInput.value = "";
+        Array.prototype.forEach.call(sceneDurRow.children, function (b) {
+          b.classList.remove("selected");
+          b.setAttribute("aria-pressed", "false");
+        });
+        sceneMotionSel.value = "";
       }
     }
+
+    function setSceneDuration(d) {
+      if (selectedScene < 0 || selectedScene >= scenes.length) return;
+      if (SCENE_DURATIONS.indexOf(Number(d)) === -1) return;
+      if (recording) {
+        syncSceneCaptionUI();
+        showToast("렌더 중에는 씬 길이를 바꿀 수 없어요");
+        return;
+      }
+      if (sceneDurOf(scenes[selectedScene]) === Number(d)) return;
+      scenes[selectedScene].duration = Number(d);
+      resetPreviewClock();
+      renderScenes();
+    }
+
+    sceneMotionSel.addEventListener("change", function () {
+      if (selectedScene < 0 || selectedScene >= scenes.length) return;
+      if (recording) {
+        sceneMotionSel.value = sceneMotionOf(scenes[selectedScene]);
+        showToast("렌더 중에는 씬 모션을 바꿀 수 없어요");
+        return;
+      }
+      var v = sceneMotionSel.value;
+      scenes[selectedScene].motion = (v && findMotion(v)) ? v : "";
+      resetPreviewClock();
+      renderScenes();
+    });
 
     function selectScene(i) {
       if (i < 0 || i >= scenes.length) return;
@@ -2346,8 +2525,11 @@
         var item = document.createElement("div");
         item.className = "scene-item";
         item.setAttribute("data-index", String(i));
+        item.setAttribute("data-duration", formatDurLabel(sceneDurOf(sc)));
+        item.setAttribute("data-motion", sceneMotionOf(sc));
         if (i === selectedScene) item.classList.add("selected");
         if (sc.caption && sc.caption.trim()) item.classList.add("has-caption");
+        if (sceneMotionOf(sc)) item.classList.add("has-motion");
 
         var thumb = document.createElement("div");
         thumb.className = "scene-thumb";
@@ -2360,6 +2542,17 @@
         num.className = "scene-num";
         num.textContent = String(i + 1);
         thumb.appendChild(num);
+        var durBadge = document.createElement("span");
+        durBadge.className = "scene-dur";
+        durBadge.textContent = formatDurLabel(sceneDurOf(sc)) + "s";
+        thumb.appendChild(durBadge);
+        var mo = sceneMotionOf(sc);
+        if (mo) {
+          var moBadge = document.createElement("span");
+          moBadge.className = "scene-motion-tag";
+          moBadge.textContent = motionShortLabel(mo);
+          thumb.appendChild(moBadge);
+        }
         thumb.setAttribute("role", "button");
         thumb.setAttribute("aria-label", "장면 " + (i + 1) + " 선택");
         thumb.tabIndex = 0;
@@ -2412,6 +2605,7 @@
       scenes[j] = tmp;
       if (selectedScene === i) selectedScene = j;
       else if (selectedScene === j) selectedScene = i;
+      resetPreviewClock();
       renderScenes();
     }
 
@@ -2422,6 +2616,7 @@
       if (selectedScene === i) selectedScene = Math.min(i, scenes.length - 1);
       else if (selectedScene > i) selectedScene--;
       if (!scenes.length) selectedScene = -1;
+      resetPreviewClock();
       renderScenes();
       showToast(scenes.length ? "장면을 삭제했어요" : "장면을 모두 비웠어요 · 데모 장면으로 재생됩니다", 1500);
     }
@@ -2466,6 +2661,7 @@
         });
         if (added && selectedScene < 0) selectedScene = firstNew;
         imgInput.value = "";
+        if (added) resetPreviewClock();
         renderScenes();
         if (!added) {
           showToast("이미지를 읽을 수 없어요 — 다른 파일을 선택해 주세요");
@@ -2482,7 +2678,7 @@
         var url = URL.createObjectURL(f);
         var img = new Image();
         img.onload = function () {
-          loaded[i] = { img: img, url: url, name: f.name || "장면", w: img.naturalWidth, h: img.naturalHeight, caption: "" };
+          loaded[i] = { img: img, url: url, name: f.name || "장면", w: img.naturalWidth, h: img.naturalHeight, caption: "", duration: DEFAULT_SCENE_DUR, motion: "" };
           onOneDone();
         };
         img.onerror = function () {
@@ -2500,6 +2696,7 @@
       scenes = [];
       selectedScene = -1;
       imgInput.value = "";
+      resetPreviewClock();
       renderScenes();
       showToast("모든 장면을 제거했어요 · 데모 장면으로 재생됩니다");
     });
@@ -2531,6 +2728,7 @@
     var clearAudioBtn = $("clearAudioBtn");
     var audioVolume = $("audioVolume");
     var audioVolumeVal = $("audioVolumeVal");
+    var audioPreviewBtn = $("audioPreviewBtn");
     var AUDIO_HINT = "음원 없이도 영상 녹화 가능 · 오디오는 WebM에 함께 믹싱됩니다";
 
     var storedAudioVol = store.get("r.audioVol");
@@ -2538,7 +2736,8 @@
     if (isNaN(audVol) || audVol < 0 || audVol > 1) audVol = 0.8;
     var aud = {
       name: "", buffer: null, ctx: null, volume: audVol,
-      loading: false, activeSrc: null, activeGain: null, activeDest: null, activeTrack: null
+      loading: false, activeSrc: null, activeGain: null, activeDest: null, activeTrack: null,
+      previewSrc: null, previewGain: null, previewing: false, previewTimer: null
     };
 
     function formatAudioDur(sec) {
@@ -2577,7 +2776,93 @@
       if (aud.activeTrack) { try { aud.activeTrack.stop(); } catch (e) {} }
       aud.activeSrc = null; aud.activeGain = null; aud.activeDest = null; aud.activeTrack = null;
     }
-    function startAudioMix(stream) {
+    /* ---------- v4 : audio fade in/out (0.5s) + preview playback ---------- */
+    function audioFadeSeconds(totalSec) {
+      var total = Math.max(0.05, Number(totalSec) || 0.05);
+      return Math.min(0.5, total / 3);
+    }
+    function scheduleGainFade(gainNode, totalSec) {
+      if (!gainNode || !gainNode.gain) return false;
+      var g = gainNode.gain;
+      if (!rState.audioFade) { g.value = aud.volume; return false; }
+      if (typeof g.setValueAtTime !== "function" || typeof g.linearRampToValueAtTime !== "function") {
+        g.value = aud.volume;
+        return false;
+      }
+      var ctxNow = (aud.ctx && typeof aud.ctx.currentTime === "number") ? aud.ctx.currentTime : 0;
+      var total = Math.max(0.05, Number(totalSec) || 0.05);
+      var fd = audioFadeSeconds(total);
+      var outStart = ctxNow + Math.max(fd, total - fd);
+      g.setValueAtTime(0, ctxNow);
+      g.linearRampToValueAtTime(aud.volume, ctxNow + fd);
+      if (ctxNow + total - fd > ctxNow + fd) g.setValueAtTime(aud.volume, ctxNow + total - fd);
+      g.linearRampToValueAtTime(0, ctxNow + total);
+      return true;
+    }
+    function updateAudioPreviewUI() {
+      if (!audioPreviewBtn) return;
+      var can = !!(aud.buffer && !aud.loading && !recording);
+      audioPreviewBtn.disabled = !can;
+      audioPreviewBtn.textContent = aud.previewing ? "■ 정지" : "▶ 미리 듣기";
+      audioPreviewBtn.classList.toggle("playing", !!aud.previewing);
+      audioPreviewBtn.setAttribute("aria-pressed", aud.previewing ? "true" : "false");
+    }
+    function stopAudioPreview() {
+      if (aud.previewTimer) { clearTimeout(aud.previewTimer); aud.previewTimer = null; }
+      if (aud.previewSrc) {
+        try { aud.previewSrc.stop(); } catch (e) {}
+        try { aud.previewSrc.disconnect(); } catch (e) {}
+      }
+      if (aud.previewGain) { try { aud.previewGain.disconnect(); } catch (e) {} }
+      aud.previewSrc = null; aud.previewGain = null;
+      aud.previewing = false;
+      updateAudioPreviewUI();
+    }
+    function startAudioPreview() {
+      if (recording) { showToast("렌더 중에는 미리 듣기를 할 수 없어요"); return; }
+      if (aud.previewing) { stopAudioPreview(); return; }
+      if (!aud.buffer) return;
+      var c = ensureAudioCtx();
+      if (!c || typeof c.createBufferSource !== "function" || typeof c.createGain !== "function") {
+        showToast("이 브라우저는 오디오 미리 듣기를 지원하지 않아요");
+        return;
+      }
+      try {
+        if (c.state === "suspended" && typeof c.resume === "function") {
+          try { c.resume(); } catch (e) {}
+        }
+        var gain = c.createGain();
+        gain.gain.value = aud.volume;
+        scheduleGainFade(gain, effectiveDuration());
+        var src = c.createBufferSource();
+        src.buffer = aud.buffer;
+        src.loop = true;
+        src.connect(gain);
+        gain.connect(c.destination);
+        var t0 = (typeof c.currentTime === "number") ? c.currentTime : 0;
+        src.start(t0);
+        aud.previewSrc = src;
+        aud.previewGain = gain;
+        aud.previewing = true;
+        var totalMs = Math.max(100, Math.round(effectiveDurationMs()));
+        aud.previewTimer = setTimeout(function () {
+          aud.previewTimer = null;
+          stopAudioPreview();
+        }, totalMs);
+        updateAudioPreviewUI();
+        showToast("미리 듣기 재생 중 · " + formatDurLabel(totalMs / 1000) + "초 뒤 자동 정지", 1400);
+      } catch (e) {
+        try { if (aud.previewSrc) aud.previewSrc.stop(); } catch (e2) {}
+        try { if (aud.previewSrc) aud.previewSrc.disconnect(); } catch (e3) {}
+        try { if (aud.previewGain) aud.previewGain.disconnect(); } catch (e4) {}
+        aud.previewSrc = null; aud.previewGain = null; aud.previewing = false;
+        updateAudioPreviewUI();
+        showToast("미리 듣기를 시작할 수 없어요");
+      }
+    }
+    audioPreviewBtn.addEventListener("click", startAudioPreview);
+
+    function startAudioMix(stream, totalSec) {
       if (!aud.buffer || !aud.ctx || !stream) return false;
       try {
         if (aud.ctx.state === "suspended" && typeof aud.ctx.resume === "function") {
@@ -2586,6 +2871,8 @@
         var dest = aud.ctx.createMediaStreamDestination();
         var gain = aud.ctx.createGain();
         gain.gain.value = aud.volume;
+        var total = (typeof totalSec === "number" && totalSec > 0) ? totalSec : effectiveDuration();
+        scheduleGainFade(gain, total);
         var src = aud.ctx.createBufferSource();
         src.buffer = aud.buffer;
         src.loop = true;
@@ -2597,7 +2884,8 @@
           return false;
         }
         stream.addTrack(tracks[0]);
-        src.start(0);
+        var mixStart = (typeof aud.ctx.currentTime === "number") ? aud.ctx.currentTime : 0;
+        src.start(mixStart);
         aud.activeSrc = src; aud.activeGain = gain; aud.activeDest = dest; aud.activeTrack = tracks[0];
         return true;
       } catch (e) {
@@ -2616,10 +2904,12 @@
         audioInput.value = "";
         return;
       }
+      stopAudioPreview();
       stopAudioMix();
       aud.name = file.name || "오디오 트랙";
       aud.buffer = null;
       aud.loading = true;
+      updateAudioPreviewUI();
       audioTrackName.textContent = aud.name;
       audioStatus.textContent = "오디오 준비 중…";
       audioFileName.textContent = "오디오 준비 중…";
@@ -2629,6 +2919,7 @@
         aud.loading = false;
         audioStatus.textContent = "이 브라우저는 오디오 믹싱을 지원하지 않아요 · 영상만 조용히 녹화됩니다";
         audioFileName.textContent = aud.name + " · 오디오 믹싱 미지원";
+        updateAudioPreviewUI();
         showToast("이 브라우저에서는 오디오 믹싱을 지원하지 않아요", 2400);
         return;
       }
@@ -2636,6 +2927,7 @@
       reader.onerror = function () {
         aud.loading = false;
         aud.buffer = null;
+        updateAudioPreviewUI();
         audioStatus.textContent = "오디오 파일을 읽을 수 없어요";
         audioFileName.textContent = aud.name + " · 읽기 실패";
         showToast("오디오 파일을 읽을 수 없어요", 2200);
@@ -2648,6 +2940,7 @@
           if (!buf) { onErr(); return; }
           aud.buffer = buf;
           aud.loading = false;
+          updateAudioPreviewUI();
           var dur = formatAudioDur(buf.duration);
           audioStatus.textContent = "믹싱 준비 완료 · 길이 " + dur + (buf.numberOfChannels > 1 ? " · 스테레오" : " · 모노");
           audioFileName.textContent = aud.name + " · " + dur + " · 볼륨 " + audioVolPct() + "%";
@@ -2658,6 +2951,7 @@
           settled = true;
           aud.loading = false;
           aud.buffer = null;
+          updateAudioPreviewUI();
           audioStatus.textContent = "오디오를 디코딩하지 못했어요 — 다른 파일을 시도해 주세요";
           audioFileName.textContent = aud.name + " · 디코딩 실패";
           showToast("오디오를 해석하지 못했어요 — 다른 파일을 시도해 주세요", 2400);
@@ -2684,6 +2978,7 @@
 
     clearAudioBtn.addEventListener("click", function () {
       if (recording) { showToast("렌더 중에는 오디오를 바꿀 수 없어요"); return; }
+      stopAudioPreview();
       stopAudioMix();
       aud.name = ""; aud.buffer = null; aud.loading = false;
       audioInput.value = "";
@@ -2691,9 +2986,11 @@
       audioTrackName.textContent = "";
       audioStatus.textContent = "";
       audioFileName.textContent = AUDIO_HINT;
+      updateAudioPreviewUI();
       showToast("오디오 트랙을 제거했어요", 1500);
     });
     syncAudioVolUI();
+    updateAudioPreviewUI();
 
     /* ---------- particle tables (deterministic from time) ---------- */
     var rainDrops = [];
@@ -2910,10 +3207,11 @@
     var sceneBuf = document.createElement("canvas");
     var bctx = sceneBuf.getContext("2d", { alpha: false });
 
-    function motionParams(w, h, p, tSec, I) {
+    function motionParams(w, h, p, tSec, I, motionKey) {
       var ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
       var zoom = 1.02, ox = 0, oy = 0, rot = 0;
-      switch (rState.motion) {
+      var mk = motionKey || rState.motion;
+      switch (mk) {
         case "zoomIn":
           zoom = 1.02 + ease * 0.22 * I;
           break;
@@ -2945,8 +3243,8 @@
       return { zoom: zoom, ox: ox, oy: oy, rot: rot };
     }
 
-    function paintScene(c, scene, p, tSec, w, h) {
-      var m = motionParams(w, h, p, tSec, rState.intensity);
+    function paintScene(c, scene, p, tSec, w, h, motionKey) {
+      var m = motionParams(w, h, p, tSec, rState.intensity, motionKey);
       var lut = findLut(rState.lut);
       c.save();
       c.setTransform(1, 0, 0, 1, 0, 0);
@@ -3057,7 +3355,7 @@
       var p = Math.min(1, Math.max(0, progress));
       var alpha = 1;
       if (rState.hookFade) {
-        var fade = Math.min(0.14, 0.55 / Math.max(1, rState.duration));
+        var fade = Math.min(0.14, 0.55 / Math.max(1, effectiveDuration()));
         alpha = Math.min(1, p / fade, (1 - p) / fade);
         if (alpha <= 0.002) return;
       }
@@ -3196,29 +3494,37 @@
       ctx.fillStyle = "#05070c";
       ctx.fillRect(0, 0, w, h);
 
-      if (n <= 1) {
-        paintScene(ctx, n === 1 ? scenes[0] : null, p, tSec, w, h);
-        if (n === 1 && scenes[0].caption) capText = scenes[0].caption;
+      if (n === 0) {
+        paintScene(ctx, null, p, tSec, w, h, rState.motion);
       } else {
-        var durMs = rState.duration * 1000;
-        var tClamped = Math.min(Math.max(0, tMs), durMs - 0.001);
-        var sceneDur = durMs / n;
-        var idx = Math.min(n - 1, Math.floor(tClamped / sceneDur));
-        var localT = tClamped - idx * sceneDur;
-        var localP = Math.min(1, localT / sceneDur);
+        // v4 : timeline built from each scene's own duration (sum = total clip)
+        var totalMs = 0;
+        var si;
+        for (si = 0; si < n; si++) totalMs += sceneDurOf(scenes[si]) * 1000;
+        var tClamped = Math.min(Math.max(0, tMs), totalMs - 0.001);
+        var idx = n - 1;
+        var acc = 0;
+        for (si = 0; si < n; si++) {
+          var sd = sceneDurOf(scenes[si]) * 1000;
+          if (tClamped < acc + sd) { idx = si; break; }
+          acc += sd;
+        }
+        var sceneMs = sceneDurOf(scenes[idx]) * 1000;
+        var localT = tClamped - acc;
+        var localP = Math.min(1, Math.max(0, localT / sceneMs));
         if (scenes[idx] && scenes[idx].caption) capText = scenes[idx].caption;
         capP = localP;
-        paintScene(ctx, scenes[idx], localP, tSec, w, h);
+        paintScene(ctx, scenes[idx], localP, tSec, w, h, sceneMotionOf(scenes[idx]) || rState.motion);
         if (idx < n - 1 && rState.transition !== "hard") {
-          var transMs = Math.min(750, sceneDur * 0.34);
-          var startT = sceneDur - transMs;
+          var transMs = Math.min(750, sceneMs * 0.34);
+          var startT = sceneMs - transMs;
           if (localT > startT) {
             var a = Math.min(1, Math.max(0, (localT - startT) / transMs));
             if (sceneBuf.width !== w || sceneBuf.height !== h) {
               sceneBuf.width = w;
               sceneBuf.height = h;
             }
-            paintScene(bctx, scenes[idx + 1], 0, tSec, w, h);
+            paintScene(bctx, scenes[idx + 1], 0, tSec, w, h, sceneMotionOf(scenes[idx + 1]) || rState.motion);
             ctx.save();
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             if (rState.transition === "zoom") {
@@ -3285,7 +3591,7 @@
     function frame(now) {
       requestAnimationFrame(frame);
       if (!recording && activeTab !== "render") return;
-      var durMs = recording ? recDurationMs : rState.duration * 1000;
+      var durMs = recording ? recDurationMs : effectiveDurationMs();
       var t;
       if (recording) {
         t = Math.min(now - recStart, durMs);
@@ -3326,6 +3632,7 @@
         progressText.textContent = "이 브라우저는 MediaRecorder를 지원하지 않습니다";
         return;
       }
+      stopAudioPreview();
       var stream;
       try {
         stream = canvas.captureStream(30);
@@ -3333,7 +3640,9 @@
         showToast("캔버스 캡처를 시작할 수 없어요");
         return;
       }
-      var audioMixed = startAudioMix(stream);
+      var recTotalMs = effectiveDurationMs();
+      recDurationMs = recTotalMs;
+      var audioMixed = startAudioMix(stream, recTotalMs / 1000);
       recHadAudio = audioMixed;
       if (aud.buffer && !audioMixed) showToast("이 브라우저에서는 오디오 믹싱을 지원하지 않아 영상만 녹화돼요", 2600);
       var candidates = audioMixed
@@ -3363,7 +3672,7 @@
       recorder = rec;
       recChunks = [];
       recMime = rec.mimeType || mime || "video/webm";
-      recDurationMs = rState.duration * 1000;
+      recDurationMs = recTotalMs;
       recording = true;
       lastPct = -1;
       progressFill.style.width = "0%";
@@ -3372,6 +3681,7 @@
       resultVideo.style.display = "none";
       downloadLink.style.display = "none";
       setDockBusy(true);
+      updateAudioPreviewUI();
 
       rec.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
       rec.onstop = finishRecording;
@@ -3380,6 +3690,7 @@
         clearTimeout(recTimer);
         stopAudioMix();
         setDockBusy(false);
+        updateAudioPreviewUI();
         progressText.textContent = "녹화 중 오류가 발생했어요";
         showToast("녹화 중 오류가 발생했어요");
       };
@@ -3389,6 +3700,7 @@
         recording = false;
         stopAudioMix();
         setDockBusy(false);
+        updateAudioPreviewUI();
         showToast("녹화를 시작할 수 없어요");
         return;
       }
@@ -3406,6 +3718,7 @@
       clearTimeout(recTimer);
       stopAudioMix();
       setDockBusy(false);
+      updateAudioPreviewUI();
       var type = (recMime || "video/webm").split(";")[0];
       var blob = new Blob(recChunks, { type: type });
       recChunks = [];
@@ -3419,15 +3732,16 @@
       resultUrl = URL.createObjectURL(blob);
       var ext = recMime.indexOf("mp4") !== -1 ? "mp4" : "webm";
       var stamp = formatStamp(new Date());
+      var recSecLabel = formatDurLabel(recDurationMs / 1000);
       resultVideo.src = resultUrl;
       resultVideo.style.display = "block";
       downloadLink.href = resultUrl;
-      downloadLink.download = "minimax-studio-" + rState.aspect.replace(":", "x") + "-" + rState.duration + "s-" + stamp + "." + ext;
+      downloadLink.download = "minimax-studio-" + rState.aspect.replace(":", "x") + "-" + recSecLabel + "s-" + stamp + "." + ext;
       downloadLink.textContent = "완성된 " + ext.toUpperCase() + " 영상 저장 (" + (blob.size / 1048576).toFixed(1) + "MB)";
       downloadLink.style.display = "block";
       progressFill.style.width = "100%";
       progressPct.textContent = "100%";
-      progressText.textContent = "완료 · " + rState.duration + "초 " + ext.toUpperCase() + " · 30fps" + (recHadAudio ? " · 오디오" : "") + " · " + (blob.size / 1048576).toFixed(1) + "MB";
+      progressText.textContent = "완료 · " + recSecLabel + "초 " + ext.toUpperCase() + " · 30fps" + (recHadAudio ? " · 오디오" : "") + " · " + (blob.size / 1048576).toFixed(1) + "MB";
       resetPreviewClock();
       showToast(ext === "mp4" ? "완성! MP4 영상이 준비됐어요" : "완성! WebM 영상이 준비됐어요");
       setTimeout(function () {
