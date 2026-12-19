@@ -1326,25 +1326,37 @@
       } catch (e) { return false; }
     }
 
+    function copyFromTextarea(el) {
+      if (!el || typeof el.select !== "function") return false;
+      try {
+        el.focus();
+        el.select();
+        try { el.setSelectionRange(0, el.value.length); } catch (e) {}
+        return document.execCommand("copy");
+      } catch (e) { return false; }
+    }
+
     function writeClipboard(text) {
+      // 1) Mobile WebViews (Pickle mini-app 포함): 선택 영역 + execCommand 가 가장 확실합니다.
+      if (legacyCopy(text)) return Promise.resolve("exec");
+      // 2) 일반 브라우저 보조 경로
       if (navigator.clipboard && window.isSecureContext) {
-        return navigator.clipboard.writeText(text).then(function () { return "clipboard"; }, function () {
-          return legacyCopy(text) ? "exec" : "none";
-        });
+        try {
+          return navigator.clipboard.writeText(text).then(function () { return "clipboard"; }, function () { return "none"; });
+        } catch (e) {}
       }
-      return Promise.resolve(legacyCopy(text) ? "exec" : "none");
+      return Promise.resolve("none");
     }
 
     function syncCopy(text) {
-      var ok = false;
+      if (legacyCopy(text)) return true;
       if (navigator.clipboard && window.isSecureContext) {
         try {
           navigator.clipboard.writeText(text).then(function () {}, function () {});
-          ok = true;
+          return true;
         } catch (e) {}
       }
-      if (legacyCopy(text)) ok = true;
-      return ok;
+      return false;
     }
 
     function prepareCopyText(which) {
@@ -1380,7 +1392,7 @@
       var r = prepareCopyText(which);
       if (!r.text || !r.text.trim()) { showToast("복사할 프롬프트가 비어 있어요"); return; }
       var cleanNote = r.cleaned ? " · 약한 태그 " + r.cleaned + "개 정리" : "";
-      writeClipboard(r.text).then(function (res) {
+      function done(res) {
         if (res !== "none") {
           showToast(label + " 복사됨 ✓" + cleanNote, 1900);
           return;
@@ -1395,7 +1407,13 @@
           try { targetEl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
         }
         showToast("자동 복사가 막혔어요 — 선택된 텍스트를 길게 눌러 복사하세요", 3200);
-      });
+      }
+      // 보이는 프롬프트 상자를 직접 선택해 복사 — 모바일 WebView에서 가장 잘 동작
+      if (which !== "combo" && copyFromTextarea(targetEl)) {
+        done("exec");
+        return;
+      }
+      writeClipboard(r.text).then(done);
     }
 
     $("copyImgBtn").addEventListener("click", function () { handleCopyStage("img", imgPrompt, "1단계 이미지 프롬프트"); });
@@ -1473,7 +1491,11 @@
       a.addEventListener("click", function () {
         var r = prepareCopyText(copyTarget);
         if (!r.text || !r.text.trim()) { showToast("복사할 프롬프트가 비어 있어요"); return; }
-        var ok = syncCopy(r.text);
+        var ok = false;
+        if (copyTarget !== "combo") {
+          ok = copyFromTextarea(copyTarget === "img" ? imgPrompt : vidPrompt);
+        }
+        if (!ok) ok = syncCopy(r.text);
         if (ok) showToast("프롬프트 복사 완료 — 열린 사이트에 붙여넣으세요!", 2600);
         else showToast("복사가 막혔어요 — 프롬프트 상자를 길게 눌러 복사한 뒤 붙여넣으세요", 3000);
       });
