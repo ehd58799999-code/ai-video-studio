@@ -2056,17 +2056,16 @@
     function frame(now) {
       requestAnimationFrame(frame);
       if (!recording && activeTab !== "render") return;
-      var clipMs = rState.duration * 1000;
+      var durMs = recording ? recDurationMs : rState.duration * 1000;
+      var t;
       if (recording) {
-        // 녹화 앞부분의 첫 프레임 지연(~0.25s)을 보정하려고 꼬리 구간을 조금 더 기록합니다.
-        var tRec = Math.min(now - recStart, recDurationMs);
-        renderScene(tRec, clipMs > 0 ? Math.min(1, tRec / clipMs) : 0);
-        updateProgress(Math.min(tRec, clipMs), clipMs);
+        t = Math.min(now - recStart, durMs);
       } else {
-        var t = (now - previewStart) % clipMs;
+        t = (now - previewStart) % durMs;
         if (t < 0) t = 0;
-        renderScene(t, clipMs > 0 ? t / clipMs : 0);
       }
+      renderScene(t, durMs > 0 ? t / durMs : 0);
+      if (recording) updateProgress(t, durMs);
     }
     requestAnimationFrame(frame);
 
@@ -2125,7 +2124,7 @@
       recorder = rec;
       recChunks = [];
       recMime = rec.mimeType || mime || "video/webm";
-      recDurationMs = rState.duration * 1000 + 320;
+      recDurationMs = rState.duration * 1000;
       recording = true;
       lastPct = -1;
       progressFill.style.width = "0%";
@@ -2158,7 +2157,7 @@
         if (rec && rec.state !== "inactive") {
           try { rec.stop(); } catch (e) {}
         }
-      }, recDurationMs + 60);
+      }, recDurationMs + 260);
     }
 
     function finishRecording() {
