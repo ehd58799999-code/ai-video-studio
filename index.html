@@ -381,6 +381,77 @@
     input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: none; border-radius: 50%; background: #fff; }
     .slider-val { font-size: 0.7rem; font-weight: 700; color: var(--text-2); min-width: 42px; text-align: right; flex: none; }
 
+    /* ---------- v2 : storyboard scenes + hook overlay + prompt library ---------- */
+    .scene-strip {
+      display: flex; gap: 8px; margin-top: 8px; padding-bottom: 4px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+    .scene-strip::-webkit-scrollbar { height: 6px; }
+    .scene-strip::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 999px; }
+    .scene-item {
+      flex: none; width: 108px; overflow: hidden;
+      border: 1px solid var(--border); border-radius: 13px; background: rgba(255, 255, 255, 0.04);
+    }
+    .scene-thumb { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #0b0f1a; }
+    .scene-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scene-num {
+      position: absolute; top: 5px; left: 5px; min-width: 20px; height: 20px; padding: 0 5px;
+      border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.62rem; font-weight: 800; color: #fff;
+      background: rgba(4, 6, 12, 0.78); border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .scene-actions { display: flex; border-top: 1px solid var(--border); }
+    .scene-btn {
+      flex: 1; min-width: 0; min-height: 38px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: none; background: transparent; color: var(--text-2);
+      font-size: 0.85rem; font-weight: 700; line-height: 1; cursor: pointer;
+    }
+    .scene-btn + .scene-btn { border-left: 1px solid rgba(255, 255, 255, 0.06); }
+    .scene-btn:active { background: rgba(255, 255, 255, 0.09); }
+    .scene-btn:disabled { opacity: 0.28; cursor: default; }
+    .scene-btn.scene-del { color: #fecdd3; }
+
+    .hook-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+    .hook-input, #bookmarkTitle {
+      display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(4, 6, 11, 0.62); color: var(--text);
+      font-family: inherit; font-size: 0.8rem; line-height: 1.4;
+      user-select: text; -webkit-user-select: text;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .hook-input::placeholder, #bookmarkTitle::placeholder { color: rgba(138, 148, 169, 0.85); }
+    .hook-input:focus, #bookmarkTitle:focus { outline: none; border-color: rgba(129, 120, 255, 0.75); box-shadow: 0 0 0 3px rgba(123, 97, 255, 0.16); }
+
+    .bookmark-form { display: flex; align-items: stretch; gap: 8px; }
+    .bookmark-form #bookmarkTitle { flex: 1; }
+    .bookmark-form .mini-btn { flex: none; min-width: 88px; padding: 8px 12px; }
+    .bookmark-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .bookmark-card {
+      min-width: 0; padding: 10px 11px; border-radius: 14px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.035);
+    }
+    .bookmark-card .bm-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .bookmark-card .bm-star { flex: none; color: #ffd76a; font-size: 0.8rem; }
+    .bookmark-card .bm-title {
+      flex: 1; min-width: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .bookmark-card .bm-meta { font-size: 0.64rem; color: var(--muted); line-height: 1.45; margin-top: 4px; word-break: break-word; }
+    .bookmark-card .bm-actions { display: flex; gap: 7px; margin-top: 8px; }
+    .bm-btn {
+      flex: 1; min-height: 40px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05); color: var(--text-2);
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .bm-btn:active { transform: scale(0.98); }
+    .bm-btn.bm-load { color: #fff; border-color: rgba(129, 120, 255, 0.7); background: linear-gradient(135deg, rgba(123, 97, 255, 0.55), rgba(34, 211, 238, 0.35)); }
+    .bm-btn.bm-del { flex: 0 0 72px; color: #fecdd3; border-color: rgba(251, 113, 133, 0.3); background: rgba(251, 113, 133, 0.08); }
+    .bookmark-empty { font-size: 0.7rem; color: var(--muted); line-height: 1.55; padding: 10px 2px 2px; }
+
     /* ---------- guide tab ---------- */
     .site-card {
       display: flex; flex-direction: column; gap: 11px; padding: 14px; margin-bottom: 10px;
@@ -479,7 +550,7 @@
             <div class="brand-sub">Cinematic AI Video Studio · Mobile</div>
           </div>
         </div>
-        <span class="live-badge"><span class="live-dot"></span>LIVE · v1</span>
+        <span class="live-badge"><span class="live-dot"></span>LIVE · v2</span>
       </div>
       <nav class="seg" role="tablist" aria-label="스튜디오 모드">
         <button type="button" class="seg-btn active" data-tab="prompt" role="tab" aria-selected="true">
@@ -599,6 +670,22 @@
             <div class="preview-text" id="comboPreview"></div>
             <button type="button" class="btn ghost full" id="copyComboBtn">통합 프롬프트 복사</button>
           </section>
+
+          <section class="card" id="libraryCard">
+            <div class="card-head" style="margin-bottom:9px">
+              <div>
+                <div class="eyebrow">Prompt Library</div>
+                <h2 class="card-title">내 프롬프트 라이브러리</h2>
+              </div>
+              <span class="card-hint">현재 1·2단계 + 칩을<br />이름을 붙여 저장</span>
+            </div>
+            <div class="bookmark-form">
+              <input type="text" id="bookmarkTitle" maxlength="40" placeholder="저장 이름 (예: 비 오는 골목 쇼츠 훅)" aria-label="저장할 프롬프트 이름" autocomplete="off" />
+              <button type="button" class="mini-btn" id="savePromptBtn">★ 저장</button>
+            </div>
+            <div class="bookmark-list" id="bookmarkList"></div>
+            <div class="bookmark-empty" id="bookmarkEmpty">아직 저장한 프롬프트가 없어요. 이름을 적고 <b>★ 저장</b>을 누르면 현재 1·2단계 프롬프트와 선택한 칩이 여기에 보관됩니다.</div>
+          </section>
         </div>
       </div>
     </section>
@@ -637,12 +724,23 @@
                 <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V5m0 0l-4 4m4-4l4 4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
               </span>
               <span class="upload-text">
-                <span class="upload-title">시작 이미지 업로드 <span class="opt-badge">선택</span></span>
+                <span class="upload-title">스토리보드 이미지 업로드 <span class="opt-badge">최대 6장</span></span>
                 <span class="upload-sub" id="imgFileName">사진 없이도 데모 장면으로 미리보기 · 렌더 가능</span>
               </span>
-              <input type="file" id="imgInput" accept="image/*" />
+              <input type="file" id="imgInput" accept="image/*" multiple />
             </label>
-            <button type="button" class="mini-btn hidden" id="clearImgBtn" style="margin:4px 0 2px">이미지 제거</button>
+            <button type="button" class="mini-btn hidden" id="clearImgBtn" style="margin:4px 0 2px">장면 모두 제거</button>
+
+            <div class="group hidden" id="sceneStripWrap">
+              <div class="group-label">스토리보드 장면 <span class="hint" id="sceneCountLabel">0 / 6 장면</span></div>
+              <div class="scene-strip" id="sceneStrip"></div>
+              <div class="micro" style="margin-top:2px">‹ › 로 순서를 바꾸고 ✕ 로 삭제 · 여러 장을 한 번에 올려도 됩니다</div>
+            </div>
+
+            <div class="group">
+              <div class="group-label">장면 전환 <span class="hint">Transition</span></div>
+              <div class="pill-row" id="renderTransition"></div>
+            </div>
 
             <div class="group">
               <div class="group-label">화면 비율 <span class="hint">Aspect</span></div>
@@ -663,6 +761,21 @@
             <div class="group">
               <div class="group-label">영상 길이 <span class="hint">Duration</span></div>
               <div class="pill-row" id="renderDuration"></div>
+            </div>
+            <div class="group">
+              <div class="group-label">쇼츠 훅 자막 오버레이 <span class="hint">Hook Overlay</span></div>
+              <div class="hook-fields">
+                <input type="text" class="hook-input" id="hookTitle" maxlength="60" placeholder="훅 타이틀 (예: 이 골목, 밤 12시에만 열린다)" aria-label="훅 타이틀" autocomplete="off" />
+                <input type="text" class="hook-input" id="hookSub" maxlength="80" placeholder="보조 자막 (선택)" aria-label="보조 자막" autocomplete="off" />
+              </div>
+              <div class="group-label" style="margin-top:10px">자막 위치</div>
+              <div class="pill-row" id="renderHookPos"></div>
+              <div class="group-label" style="margin-top:10px">자막 스타일</div>
+              <div class="pill-row" id="renderHookStyle"></div>
+              <label class="switch-row" for="hookFadeToggle" style="min-height:44px">
+                <span>자막 페이드 인 / 아웃</span>
+                <input type="checkbox" class="switch" id="hookFadeToggle" checked />
+              </label>
             </div>
             <div class="group">
               <div class="group-label">모션 강도 <span class="hint">Intensity</span></div>
@@ -771,7 +884,7 @@
               </li>
               <li>
                 <span class="step-no">3</span>
-                <div class="step-body"><b>2단계 I2V 프롬프트로 영상으로 움직입니다.</b> 노트북이 없거나 바로 결과가 필요하면 <b>비디오 렌더러</b>에서 내 사진에 무빙과 컬러 그레이딩을 입혀 WebM으로 저장하세요.</div>
+                <div class="step-body"><b>2단계 I2V 프롬프트로 영상으로 움직입니다.</b> 노트북이 없거나 바로 결과가 필요하면 <b>비디오 렌더러</b>에서 내 사진(최대 6장 스토리보드)에 무빙 · 컬러 그레이딩 · 훅 자막을 입혀 WebM으로 저장하세요.</div>
               </li>
             </ol>
           </section>
@@ -800,13 +913,15 @@
               <li>한 컷에는 <b>동작 하나</b>만 지시하세요. 여러 동작을 한 번에 넣으면 얼굴이나 손이 무너지기 쉬워요.</li>
               <li>1단계 이미지와 2단계 영상의 <b>화면 비율을 똑같이</b> 맞추세요 (쇼츠 9:16 · 시네마 16:9).</li>
               <li>인물은 <b>natural skin texture, visible pores, shallow depth of field</b> 같은 구체적인 표현이 훨씬 자연스럽게 나와요.</li>
-              <li>여러 컷이 필요하면 3~5초 컷을 여러 개 만들고 CapCut 등으로 이어 붙이는 편이 훨씬 안정적이에요.</li>
+              <li>여러 컷이 필요하면 비디오 렌더러의 <b>스토리보드</b>에 사진을 최대 6장까지 올려 크로스페이드 · 줌 전환으로 이어 보세요. CapCut 등으로 이어 붙이는 것도 여전히 안정적이에요.</li>
+              <li>쇼츠 · 릴스는 첫 1초가 승부예요. <b>훅 자막</b>에 짧고 궁금하게 만드는 문장을 넣고 페이드 인/아웃을 켜 보세요.</li>
+              <li>마음에 든 프롬프트는 <b>★ 저장</b>으로 내 라이브러리에 보관해 두면 다음 영상 만들 때 한 번에 불러올 수 있어요.</li>
               <li>복사가 안 되는 앱에서는 프롬프트 상자를 <b>꾹 눌러 전체 선택 → 복사</b>하세요. 복사 버튼을 누르면 자동으로 선택해 드려요.</li>
               <li>비디오 렌더러는 업로드한 사진에 카메라 무빙 · LUT · 그레인을 입혀 기기 안에서 바로 WebM으로 저장해요. 인터넷이 없어도 동작합니다.</li>
             </ul>
           </section>
 
-          <div class="foot-note">MiniMax Solo Studio v1 · 100% 클라이언트 사이드 · 외부 CDN 없음<br />GitHub Pages &amp; Pickle 미니앱 오프라인 동일 동작</div>
+          <div class="foot-note">MiniMax Solo Studio v2 · 100% 클라이언트 사이드 · 외부 CDN 없음<br />GitHub Pages &amp; Pickle 미니앱 오프라인 동일 동작</div>
         </div>
       </div>
     </section>
@@ -1311,6 +1426,184 @@
       return a.count + b.count;
     }
 
+    /* =========================================================
+       v2 : Prompt Library (my saved bookmarks)
+    ========================================================= */
+    var BOOKMARK_KEY = "mmsolo.v2.bookmarks";
+    var MAX_BOOKMARKS = 30;
+    var bookmarks = [];
+    var bookmarkListEl = $("bookmarkList");
+    var bookmarkEmptyEl = $("bookmarkEmpty");
+    var bookmarkTitleEl = $("bookmarkTitle");
+
+    function loadBookmarks() {
+      bookmarks = [];
+      try {
+        var raw = localStorage.getItem(BOOKMARK_KEY);
+        if (!raw) return;
+        var arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return;
+        bookmarks = arr.filter(function (b) {
+          return b && typeof b === "object" && typeof b.title === "string";
+        }).slice(0, MAX_BOOKMARKS).map(function (b) {
+          return {
+            id: String(b.id || ("bm-" + Math.random().toString(36).slice(2))),
+            title: String(b.title || "내 프롬프트").slice(0, 40),
+            img: typeof b.img === "string" ? b.img : "",
+            vid: typeof b.vid === "string" ? b.vid : "",
+            preset: typeof b.preset === "string" ? b.preset : "",
+            pill: b.pill && typeof b.pill === "object" ? b.pill : {},
+            strength: typeof b.strength === "string" ? b.strength : "",
+            savedAt: typeof b.savedAt === "string" ? b.savedAt : ""
+          };
+        });
+      } catch (e) { bookmarks = []; }
+    }
+    function saveBookmarks() {
+      try {
+        localStorage.setItem(BOOKMARK_KEY, JSON.stringify(bookmarks.slice(0, MAX_BOOKMARKS)));
+        return true;
+      } catch (e) { return false; }
+    }
+    function bookmarkMeta(b) {
+      var chips = [];
+      var p = findPreset(b.preset);
+      chips.push(p ? p.title : "커스텀");
+      ["camera", "lens", "light"].forEach(function (g) {
+        var it = findPill(g, b.pill && b.pill[g]);
+        if (it) chips.push(it.label);
+      });
+      if (b.pill && b.pill.aspect) chips.push(b.pill.aspect);
+      if (b.strength && STRENGTH[b.strength]) chips.push("강도 " + STRENGTH[b.strength].label);
+      return chips.join(" · ") + " · " + (b.img || "").length + "+" + (b.vid || "").length + "자";
+    }
+    function renderBookmarks() {
+      bookmarkListEl.innerHTML = "";
+      bookmarkEmptyEl.classList.toggle("hidden", bookmarks.length > 0);
+      bookmarks.forEach(function (b) {
+        var card = document.createElement("div");
+        card.className = "bookmark-card";
+        card.setAttribute("data-bm-id", b.id);
+        var top = document.createElement("div");
+        top.className = "bm-top";
+        var star = document.createElement("span");
+        star.className = "bm-star";
+        star.setAttribute("aria-hidden", "true");
+        star.textContent = "★";
+        var titleEl = document.createElement("span");
+        titleEl.className = "bm-title";
+        titleEl.textContent = b.title;
+        top.appendChild(star);
+        top.appendChild(titleEl);
+        var meta = document.createElement("div");
+        meta.className = "bm-meta";
+        meta.textContent = bookmarkMeta(b);
+        var actions = document.createElement("div");
+        actions.className = "bm-actions";
+        var loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.className = "bm-btn bm-load";
+        loadBtn.setAttribute("data-bm-act", "load");
+        loadBtn.setAttribute("aria-label", b.title + " 불러오기");
+        loadBtn.textContent = "불러오기";
+        loadBtn.addEventListener("click", function () { loadBookmark(b.id); });
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "bm-btn bm-del";
+        delBtn.setAttribute("data-bm-act", "del");
+        delBtn.setAttribute("aria-label", b.title + " 삭제");
+        delBtn.textContent = "삭제";
+        delBtn.addEventListener("click", function () { deleteBookmark(b.id); });
+        actions.appendChild(loadBtn);
+        actions.appendChild(delBtn);
+        card.appendChild(top);
+        card.appendChild(meta);
+        card.appendChild(actions);
+        bookmarkListEl.appendChild(card);
+      });
+    }
+    function saveCurrentPrompt() {
+      if (!imgPrompt.value.trim() && !vidPrompt.value.trim()) {
+        showToast("저장할 프롬프트가 비어 있어요");
+        return;
+      }
+      var title = (bookmarkTitleEl.value || "").trim();
+      if (!title) {
+        var p = findPreset(state.preset);
+        title = (p ? p.title : "내 프롬프트") + " #" + (bookmarks.length + 1);
+      }
+      var entry = {
+        id: "bm-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36),
+        title: title.slice(0, 40),
+        img: imgPrompt.value,
+        vid: vidPrompt.value,
+        preset: state.preset,
+        pill: { camera: state.pill.camera, lens: state.pill.lens, light: state.pill.light, aspect: state.pill.aspect },
+        strength: state.strength,
+        savedAt: new Date().toISOString()
+      };
+      bookmarks.unshift(entry);
+      if (bookmarks.length > MAX_BOOKMARKS) bookmarks.length = MAX_BOOKMARKS;
+      if (!saveBookmarks()) {
+        var at = bookmarks.indexOf(entry);
+        if (at !== -1) bookmarks.splice(at, 1);
+        showToast("저장 공간이 부족해 저장하지 못했어요", 2400);
+        return;
+      }
+      bookmarkTitleEl.value = "";
+      renderBookmarks();
+      showToast("★ 내 라이브러리에 저장했어요 · " + entry.title, 1900);
+    }
+    function loadBookmark(id) {
+      var b = null;
+      for (var i = 0; i < bookmarks.length; i++) if (bookmarks[i].id === id) { b = bookmarks[i]; break; }
+      if (!b) return;
+      imgPrompt.value = b.img || "";
+      vidPrompt.value = b.vid || "";
+      if (b.preset && findPreset(b.preset)) state.preset = b.preset;
+      state.pill.camera = findPill("camera", b.pill && b.pill.camera) ? b.pill.camera : null;
+      state.pill.lens = findPill("lens", b.pill && b.pill.lens) ? b.pill.lens : null;
+      state.pill.light = findPill("light", b.pill && b.pill.light) ? b.pill.light : null;
+      if (b.pill && findPill("aspect", b.pill.aspect)) state.pill.aspect = b.pill.aspect;
+      if (b.strength && STRENGTH[b.strength]) state.strength = b.strength;
+      appliedStrength = { img: [], vid: [] };
+      var pack = STRENGTH[state.strength];
+      if (pack) {
+        pack.img.forEach(function (ph) {
+          if (imgPrompt.value.toLowerCase().indexOf(ph.toLowerCase()) !== -1) appliedStrength.img.push(ph);
+        });
+        pack.vid.forEach(function (ph) {
+          if (vidPrompt.value.toLowerCase().indexOf(ph.toLowerCase()) !== -1) appliedStrength.vid.push(ph);
+        });
+      }
+      syncPresetUI();
+      syncPillUI();
+      syncStrengthUI();
+      updatePreview();
+      persistAll();
+      showToast("★ 저장한 프롬프트를 불러왔어요 · " + b.title, 1900);
+    }
+    function deleteBookmark(id) {
+      for (var i = 0; i < bookmarks.length; i++) {
+        if (bookmarks[i].id === id) {
+          bookmarks.splice(i, 1);
+          saveBookmarks();
+          renderBookmarks();
+          showToast("저장한 프롬프트를 삭제했어요", 1500);
+          return;
+        }
+      }
+    }
+    $("savePromptBtn").addEventListener("click", saveCurrentPrompt);
+    bookmarkTitleEl.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.keyCode === 13) {
+        e.preventDefault();
+        saveCurrentPrompt();
+      }
+    });
+    loadBookmarks();
+    renderBookmarks();
+
     /* ---------- copy / clipboard ---------- */
     function legacyCopy(text) {
       try {
@@ -1555,8 +1848,27 @@
       { key: "dust", label: "골든 디스트" }
     ];
     var DURATIONS = [3, 5, 8];
+    var TRANSITIONS = [
+      { key: "crossfade", label: "크로스페이드", sub: "부드럽게 겹침" },
+      { key: "zoom", label: "줌 전환", sub: "확대되며 전환" },
+      { key: "hard", label: "하드 컷", sub: "즉시 컷" }
+    ];
+    var HOOK_POS = [
+      { key: "top", label: "상단" },
+      { key: "middle", label: "중앙" },
+      { key: "bottom", label: "하단" }
+    ];
+    var HOOK_STYLES = [
+      { key: "cinema", label: "시네마 흰색" },
+      { key: "neon", label: "네온 옐로우" },
+      { key: "box", label: "반투명 박스" }
+    ];
 
-    var rState = { aspect: "9:16", motion: "zoomIn", lut: "original", effect: "none", grain: true, letterbox: false, duration: 5, intensity: 0.7 };
+    var rState = {
+      aspect: "9:16", motion: "zoomIn", lut: "original", effect: "none",
+      grain: true, letterbox: false, duration: 5, intensity: 0.7,
+      transition: "crossfade", hookTitle: "", hookSub: "", hookPos: "bottom", hookStyle: "cinema", hookFade: true
+    };
 
     function loadRenderState() {
       var a = store.get("r.aspect"); if (a && ASPECT_SIZES[a]) rState.aspect = a;
@@ -1572,6 +1884,17 @@
       if (DURATIONS.indexOf(d) !== -1) rState.duration = d;
       var iv = Number(store.get("r.intensity"));
       if (!isNaN(iv) && iv >= 0.3 && iv <= 1) rState.intensity = iv;
+      var tr = store.get("r.transition");
+      if (tr && TRANSITIONS.some(function (x) { return x.key === tr; })) rState.transition = tr;
+      var ht = store.get("r.hookTitle");
+      if (typeof ht === "string") rState.hookTitle = ht.slice(0, 60);
+      var hs = store.get("r.hookSub");
+      if (typeof hs === "string") rState.hookSub = hs.slice(0, 80);
+      var hp = store.get("r.hookPos");
+      if (hp && HOOK_POS.some(function (x) { return x.key === hp; })) rState.hookPos = hp;
+      var hy = store.get("r.hookStyle");
+      if (hy && HOOK_STYLES.some(function (x) { return x.key === hy; })) rState.hookStyle = hy;
+      if (store.get("r.hookFade") === "0") rState.hookFade = false;
     }
     function saveRenderState() {
       store.set("r.aspect", rState.aspect);
@@ -1582,11 +1905,21 @@
       store.set("r.letterbox", rState.letterbox ? "1" : "0");
       store.set("r.duration", String(rState.duration));
       store.set("r.intensity", String(rState.intensity));
+      store.set("r.transition", rState.transition);
+      store.set("r.hookTitle", rState.hookTitle || "");
+      store.set("r.hookSub", rState.hookSub || "");
+      store.set("r.hookPos", rState.hookPos);
+      store.set("r.hookStyle", rState.hookStyle);
+      store.set("r.hookFade", rState.hookFade ? "1" : "0");
     }
 
     function findLut(key) {
       for (var i = 0; i < LUTS.length; i++) if (LUTS[i].key === key) return LUTS[i];
       return LUTS[0];
+    }
+    function findTransition(key) {
+      for (var i = 0; i < TRANSITIONS.length; i++) if (TRANSITIONS[i].key === key) return TRANSITIONS[i];
+      return TRANSITIONS[0];
     }
 
     /* ---------- build renderer controls ---------- */
@@ -1645,12 +1978,48 @@
       b.addEventListener("click", function () { setRenderSetting("duration", String(d)); });
       $("renderDuration").appendChild(b);
     });
+    TRANSITIONS.forEach(function (t) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill";
+      b.setAttribute("data-rgroup", "transition");
+      b.setAttribute("data-rkey", t.key);
+      b.setAttribute("aria-pressed", "false");
+      b.innerHTML = '<span class="pill-main">' + t.label + '</span><span class="pill-sub">' + t.sub + '</span>';
+      b.addEventListener("click", function () { setRenderSetting("transition", t.key); });
+      $("renderTransition").appendChild(b);
+    });
+    HOOK_POS.forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill";
+      b.setAttribute("data-rgroup", "hookPos");
+      b.setAttribute("data-rkey", p.key);
+      b.setAttribute("aria-pressed", "false");
+      b.innerHTML = '<span class="pill-main">' + p.label + '</span>';
+      b.addEventListener("click", function () { setRenderSetting("hookPos", p.key); });
+      $("renderHookPos").appendChild(b);
+    });
+    HOOK_STYLES.forEach(function (s) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill";
+      b.setAttribute("data-rgroup", "hookStyle");
+      b.setAttribute("data-rkey", s.key);
+      b.setAttribute("aria-pressed", "false");
+      b.innerHTML = '<span class="pill-main">' + s.label + '</span>';
+      b.addEventListener("click", function () { setRenderSetting("hookStyle", s.key); });
+      $("renderHookStyle").appendChild(b);
+    });
 
     var grainToggle = $("grainToggle");
     var letterToggle = $("letterToggle");
     var intensityEl = $("intensity");
     var intensityVal = $("intensityVal");
     var canvasSizeEl = $("canvasSize");
+    var hookTitleEl = $("hookTitle");
+    var hookSubEl = $("hookSub");
+    var hookFadeToggle = $("hookFadeToggle");
 
     function syncRenderUI() {
       Array.prototype.forEach.call(document.querySelectorAll("[data-rgroup]"), function (b) {
@@ -1664,8 +2033,12 @@
       letterToggle.checked = rState.letterbox;
       intensityEl.value = String(rState.intensity);
       intensityVal.textContent = Math.round(rState.intensity * 100) + "%";
+      hookTitleEl.value = rState.hookTitle || "";
+      hookSubEl.value = rState.hookSub || "";
+      hookFadeToggle.checked = !!rState.hookFade;
       var s = ASPECT_SIZES[rState.aspect];
       canvasSizeEl.textContent = s[0] + " × " + s[1] + " · " + rState.aspect;
+      updateSceneSummary();
     }
 
     function applyCanvasSize() {
@@ -1681,7 +2054,7 @@
       if (group === "duration") rState.duration = Number(key);
       else rState[group] = key;
       if (group === "aspect") applyCanvasSize();
-      if (group === "duration" || group === "motion") resetPreviewClock();
+      if (group === "duration" || group === "motion" || group === "transition") resetPreviewClock();
       syncRenderUI();
       saveRenderState();
     }
@@ -1700,47 +2073,186 @@
       intensityVal.textContent = Math.round(rState.intensity * 100) + "%";
       saveIntensityDebounced();
     });
+    var saveHookDebounced = debounce(saveRenderState, 350);
+    hookTitleEl.addEventListener("input", function () {
+      if (recording) { hookTitleEl.value = rState.hookTitle || ""; showToast("렌더 중에는 자막을 바꿀 수 없어요"); return; }
+      rState.hookTitle = hookTitleEl.value.slice(0, 60);
+      saveHookDebounced();
+    });
+    hookSubEl.addEventListener("input", function () {
+      if (recording) { hookSubEl.value = rState.hookSub || ""; showToast("렌더 중에는 자막을 바꿀 수 없어요"); return; }
+      rState.hookSub = hookSubEl.value.slice(0, 80);
+      saveHookDebounced();
+    });
+    hookFadeToggle.addEventListener("change", function () {
+      rState.hookFade = hookFadeToggle.checked;
+      saveRenderState();
+    });
 
-    /* ---------- image upload ---------- */
-    var bgImage = null;
-    var bgUrl = null;
+    /* ---------- storyboard scenes (v2 multi-image, up to 6) ---------- */
+    var MAX_SCENES = 6;
+    var scenes = [];
+    var sceneClearGen = 0;
     var imgInput = $("imgInput");
     var imgFileName = $("imgFileName");
     var clearImgBtn = $("clearImgBtn");
+    var sceneStrip = $("sceneStrip");
+    var sceneStripWrap = $("sceneStripWrap");
+    var sceneCountLabel = $("sceneCountLabel");
+
+    function updateSceneSummary() {
+      if (!scenes.length) {
+        imgFileName.textContent = "사진 없이도 데모 장면으로 미리보기 · 렌더 가능";
+        return;
+      }
+      var n = scenes.length;
+      var per = rState.duration / n;
+      var txt = n + "개 장면 · 씬당 " + (Math.round(per * 10) / 10) + "초";
+      if (n > 1) txt += " · " + findTransition(rState.transition).label;
+      imgFileName.textContent = txt;
+    }
+
+    function renderScenes() {
+      sceneStrip.innerHTML = "";
+      scenes.forEach(function (sc, i) {
+        var item = document.createElement("div");
+        item.className = "scene-item";
+        item.setAttribute("data-index", String(i));
+
+        var thumb = document.createElement("div");
+        thumb.className = "scene-thumb";
+        var imgEl = document.createElement("img");
+        imgEl.src = sc.url;
+        imgEl.alt = "장면 " + (i + 1) + " 썸네일";
+        imgEl.draggable = false;
+        thumb.appendChild(imgEl);
+        var num = document.createElement("span");
+        num.className = "scene-num";
+        num.textContent = String(i + 1);
+        thumb.appendChild(num);
+        item.appendChild(thumb);
+
+        var actions = document.createElement("div");
+        actions.className = "scene-actions";
+        var acts = [
+          { act: "left", txt: "‹", label: "장면 " + (i + 1) + " 앞으로 이동", disabled: i === 0 },
+          { act: "right", txt: "›", label: "장면 " + (i + 1) + " 뒤로 이동", disabled: i === scenes.length - 1 },
+          { act: "remove", txt: "✕", label: "장면 " + (i + 1) + " 삭제", disabled: false }
+        ];
+        acts.forEach(function (a) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "scene-btn" + (a.act === "remove" ? " scene-del" : "");
+          b.setAttribute("data-act", a.act);
+          b.setAttribute("aria-label", a.label);
+          b.disabled = a.disabled;
+          b.textContent = a.txt;
+          b.addEventListener("click", function () {
+            if (a.act === "left") moveScene(i, -1);
+            else if (a.act === "right") moveScene(i, 1);
+            else removeScene(i);
+          });
+          actions.appendChild(b);
+        });
+        item.appendChild(actions);
+        sceneStrip.appendChild(item);
+      });
+      sceneStripWrap.classList.toggle("hidden", scenes.length === 0);
+      clearImgBtn.classList.toggle("hidden", scenes.length === 0);
+      sceneCountLabel.textContent = scenes.length + " / " + MAX_SCENES + " 장면";
+      updateSceneSummary();
+    }
+
+    function moveScene(i, dir) {
+      var j = i + dir;
+      if (j < 0 || j >= scenes.length) return;
+      var tmp = scenes[i];
+      scenes[i] = scenes[j];
+      scenes[j] = tmp;
+      renderScenes();
+    }
+
+    function removeScene(i) {
+      if (i < 0 || i >= scenes.length) return;
+      var sc = scenes.splice(i, 1)[0];
+      if (sc && sc.url) URL.revokeObjectURL(sc.url);
+      renderScenes();
+      showToast(scenes.length ? "장면을 삭제했어요" : "장면을 모두 비웠어요 · 데모 장면으로 재생됩니다", 1500);
+    }
 
     imgInput.addEventListener("change", function () {
-      var f = imgInput.files && imgInput.files[0];
-      if (!f) return;
-      if (f.type && f.type.indexOf("image/") !== 0) {
-        showToast("이미지 파일만 선택할 수 있어요");
+      var files = Array.prototype.slice.call(imgInput.files || []);
+      if (!files.length) return;
+      var room = MAX_SCENES - scenes.length;
+      if (room <= 0) {
+        showToast("스토리보드는 최대 " + MAX_SCENES + "개 장면까지 담을 수 있어요", 2200);
         imgInput.value = "";
         return;
       }
-      var url = URL.createObjectURL(f);
-      var img = new Image();
-      img.onload = function () {
-        if (bgUrl) URL.revokeObjectURL(bgUrl);
-        bgUrl = url;
-        bgImage = img;
-        imgFileName.textContent = f.name + " · " + img.naturalWidth + "×" + img.naturalHeight;
-        clearImgBtn.classList.remove("hidden");
-        showToast("시작 이미지를 불러왔어요");
-      };
-      img.onerror = function () {
-        URL.revokeObjectURL(url);
+      var imageFiles = files.filter(function (f) { return !f.type || f.type.indexOf("image/") === 0; });
+      var rejected = files.length - imageFiles.length;
+      if (!imageFiles.length) {
+        showToast("이미지 파일만 추가할 수 있어요");
         imgInput.value = "";
-        showToast("이미지를 읽을 수 없어요 — 다른 파일을 선택해 주세요");
-      };
-      img.src = url;
+        return;
+      }
+      var skipped = 0;
+      if (imageFiles.length > room) {
+        skipped = imageFiles.length - room;
+        imageFiles = imageFiles.slice(0, room);
+      }
+      var gen = sceneClearGen;
+      var loaded = new Array(imageFiles.length);
+      var completed = 0;
+      var failed = 0;
+
+      function onOneDone() {
+        completed++;
+        if (completed < imageFiles.length) return;
+        if (gen !== sceneClearGen) {
+          loaded.forEach(function (s) { if (s && s.url) URL.revokeObjectURL(s.url); });
+          return;
+        }
+        var added = 0;
+        loaded.forEach(function (s) {
+          if (s && scenes.length < MAX_SCENES) { scenes.push(s); added++; }
+        });
+        imgInput.value = "";
+        renderScenes();
+        if (!added) {
+          showToast("이미지를 읽을 수 없어요 — 다른 파일을 선택해 주세요");
+          return;
+        }
+        var msg = "스토리보드에 " + added + "개 장면을 추가했어요";
+        if (skipped) msg += " · 최대 " + MAX_SCENES + "장까지라 " + skipped + "장 제외";
+        if (rejected) msg += " · 이미지가 아닌 파일 " + rejected + "개 제외";
+        if (failed) msg += " · " + failed + "장 읽기 실패";
+        showToast(msg, 2800);
+      }
+
+      imageFiles.forEach(function (f, i) {
+        var url = URL.createObjectURL(f);
+        var img = new Image();
+        img.onload = function () {
+          loaded[i] = { img: img, url: url, name: f.name || "장면", w: img.naturalWidth, h: img.naturalHeight };
+          onOneDone();
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          failed++;
+          onOneDone();
+        };
+        img.src = url;
+      });
     });
 
     clearImgBtn.addEventListener("click", function () {
-      if (bgUrl) { URL.revokeObjectURL(bgUrl); bgUrl = null; }
-      bgImage = null;
+      sceneClearGen++;
+      scenes.forEach(function (sc) { if (sc && sc.url) URL.revokeObjectURL(sc.url); });
+      scenes = [];
       imgInput.value = "";
-      imgFileName.textContent = "사진 없이도 데모 장면으로 미리보기 · 렌더 가능";
-      clearImgBtn.classList.add("hidden");
-      showToast("이미지를 제거했어요");
+      renderScenes();
+      showToast("모든 장면을 제거했어요 · 데모 장면으로 재생됩니다");
     });
 
     /* ---------- particle tables (deterministic from time) ---------- */
@@ -1796,7 +2308,7 @@
     }
 
     /* ---------- scene drawing ---------- */
-    function drawImageCover(img, w, h) {
+    function drawImageCover(c, img, w, h) {
       var iw = img.naturalWidth || img.width;
       var ih = img.naturalHeight || img.height;
       if (!iw || !ih) return;
@@ -1805,16 +2317,16 @@
       var sx = 0, sy = 0, sw = iw, sh = ih;
       if (ir > cr) { sw = ih * cr; sx = (iw - sw) / 2; }
       else { sh = iw / cr; sy = (ih - sh) / 2; }
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+      c.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
     }
 
-    function drawDemoScene(w, h, tSec) {
-      var g = ctx.createLinearGradient(0, 0, w * 0.4, h);
+    function drawDemoScene(c, w, h, tSec) {
+      var g = c.createLinearGradient(0, 0, w * 0.4, h);
       g.addColorStop(0, "#0a0f1e");
       g.addColorStop(0.5, "#141a33");
       g.addColorStop(1, "#1f1433");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
+      c.fillStyle = g;
+      c.fillRect(0, 0, w, h);
 
       var orbs = [
         { x: 0.22 + Math.sin(tSec * 0.35) * 0.05, y: 0.30 + Math.cos(tSec * 0.28) * 0.04, r: 0.42, c1: "rgba(109,94,252,0.55)", c2: "rgba(109,94,252,0)" },
@@ -1823,43 +2335,43 @@
       ];
       var maxSide = Math.max(w, h);
       orbs.forEach(function (o) {
-        var rg = ctx.createRadialGradient(o.x * w, o.y * h, 0, o.x * w, o.y * h, maxSide * o.r);
+        var rg = c.createRadialGradient(o.x * w, o.y * h, 0, o.x * w, o.y * h, maxSide * o.r);
         rg.addColorStop(0, o.c1);
         rg.addColorStop(1, o.c2);
-        ctx.fillStyle = rg;
-        ctx.fillRect(0, 0, w, h);
+        c.fillStyle = rg;
+        c.fillRect(0, 0, w, h);
       });
 
       var horizon = h * 0.62;
       var sy = h * 0.46;
-      var sx = ctx.createLinearGradient(0, 0, w, 0);
+      var sx = c.createLinearGradient(0, 0, w, 0);
       sx.addColorStop(0, "rgba(34,211,238,0)");
       sx.addColorStop(0.5, "rgba(125,211,252,0.55)");
       sx.addColorStop(1, "rgba(34,211,238,0)");
-      ctx.fillStyle = sx;
-      ctx.fillRect(0, sy - 1, w, Math.max(2, 2.5 * (w / 720)));
+      c.fillStyle = sx;
+      c.fillRect(0, sy - 1, w, Math.max(2, 2.5 * (w / 720)));
 
-      ctx.strokeStyle = "rgba(255,255,255,0.10)";
-      ctx.lineWidth = Math.max(1, w / 720);
+      c.strokeStyle = "rgba(255,255,255,0.10)";
+      c.lineWidth = Math.max(1, w / 720);
       var i, y;
       for (i = 1; i <= 8; i++) {
         y = horizon + (h - horizon) * Math.pow(i / 8, 2.1);
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
+        c.beginPath();
+        c.moveTo(0, y);
+        c.lineTo(w, y);
+        c.stroke();
       }
       for (i = -5; i <= 5; i++) {
-        ctx.beginPath();
-        ctx.moveTo(w / 2 + i * w * 0.02, horizon);
-        ctx.lineTo(w / 2 + i * w * 0.16, h);
-        ctx.stroke();
+        c.beginPath();
+        c.moveTo(w / 2 + i * w * 0.02, horizon);
+        c.lineTo(w / 2 + i * w * 0.16, h);
+        c.stroke();
       }
-      var hg = ctx.createRadialGradient(w * 0.5, horizon, 0, w * 0.5, horizon, w * 0.55);
+      var hg = c.createRadialGradient(w * 0.5, horizon, 0, w * 0.5, horizon, w * 0.55);
       hg.addColorStop(0, "rgba(125,211,252,0.20)");
       hg.addColorStop(1, "rgba(125,211,252,0)");
-      ctx.fillStyle = hg;
-      ctx.fillRect(0, horizon - h * 0.2, w, h * 0.4);
+      c.fillStyle = hg;
+      c.fillRect(0, horizon - h * 0.2, w, h * 0.4);
     }
 
     function drawRain(w, h, tSec, I) {
@@ -1954,15 +2466,13 @@
       ctx.fillRect(0, 0, w, h);
     }
 
-    function renderScene(tMs, progress) {
-      var w = canvas.width;
-      var h = canvas.height;
-      var tSec = tMs / 1000;
-      var I = rState.intensity;
-      var p = Math.min(1, Math.max(0, progress));
+    /* ---------- v2 : scene transitions + hook subtitle overlay ---------- */
+    var sceneBuf = document.createElement("canvas");
+    var bctx = sceneBuf.getContext("2d", { alpha: false });
+
+    function motionParams(w, h, p, tSec, I) {
       var ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
       var zoom = 1.02, ox = 0, oy = 0, rot = 0;
-
       switch (rState.motion) {
         case "zoomIn":
           zoom = 1.02 + ease * 0.22 * I;
@@ -1992,8 +2502,188 @@
         default:
           zoom = 1.02;
       }
+      return { zoom: zoom, ox: ox, oy: oy, rot: rot };
+    }
 
+    function paintScene(c, scene, p, tSec, w, h) {
+      var m = motionParams(w, h, p, tSec, rState.intensity);
       var lut = findLut(rState.lut);
+      c.save();
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = "source-over";
+      c.fillStyle = "#05070c";
+      c.fillRect(0, 0, w, h);
+      c.translate(w / 2 + m.ox, h / 2 + m.oy);
+      c.rotate(m.rot);
+      c.scale(m.zoom, m.zoom);
+      c.translate(-w / 2, -h / 2);
+      if (supportsFilter) c.filter = lut.filter && lut.filter !== "none" ? lut.filter : "none";
+      if (scene && scene.img) drawImageCover(c, scene.img, w, h);
+      else drawDemoScene(c, w, h, tSec);
+      if (supportsFilter) c.filter = "none";
+      c.restore();
+    }
+
+    function roundRectPath(c, x, y, rw, rh, r) {
+      r = Math.min(r, rw / 2, rh / 2);
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + rw - r, y);
+      c.arcTo(x + rw, y, x + rw, y + r, r);
+      c.lineTo(x + rw, y + rh - r);
+      c.arcTo(x + rw, y + rh, x + rw - r, y + rh, r);
+      c.lineTo(x + r, y + rh);
+      c.arcTo(x, y + rh, x, y + rh - r, r);
+      c.lineTo(x, y + r);
+      c.arcTo(x, y, x + r, y, r);
+      c.closePath();
+    }
+
+    function breakLongToken(c, word, maxWidth) {
+      var chunks = [];
+      var chunk = "";
+      for (var i = 0; i < word.length; i++) {
+        var test = chunk + word[i];
+        if (chunk && c.measureText(test).width > maxWidth) {
+          chunks.push(chunk);
+          chunk = word[i];
+        } else {
+          chunk = test;
+        }
+      }
+      if (chunk) chunks.push(chunk);
+      return chunks;
+    }
+
+    function wrapHookLines(c, text, maxWidth) {
+      var lines = [];
+      String(text || "").split(/\r?\n/).forEach(function (para) {
+        var words = para.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+        if (!words.length) return;
+        var line = "";
+        words.forEach(function (word) {
+          var test = line ? line + " " + word : word;
+          if (c.measureText(test).width <= maxWidth) { line = test; return; }
+          if (line) { lines.push(line); line = ""; }
+          if (c.measureText(word).width > maxWidth) {
+            var chunks = breakLongToken(c, word, maxWidth);
+            for (var k = 0; k < chunks.length - 1; k++) lines.push(chunks[k]);
+            line = chunks[chunks.length - 1] || "";
+          } else {
+            line = word;
+          }
+        });
+        if (line) lines.push(line);
+      });
+      return lines;
+    }
+
+    function clampLines(lines, maxLines) {
+      if (lines.length <= maxLines) return lines;
+      var out = lines.slice(0, maxLines);
+      out[maxLines - 1] = out[maxLines - 1].replace(/\s+$/, "") + "…";
+      return out;
+    }
+
+    function drawHookOverlay(w, h, progress) {
+      var title = String(rState.hookTitle || "").trim();
+      var sub = String(rState.hookSub || "").trim();
+      if (!title && !sub) return;
+      var p = Math.min(1, Math.max(0, progress));
+      var alpha = 1;
+      if (rState.hookFade) {
+        var fade = Math.min(0.14, 0.55 / Math.max(1, rState.duration));
+        alpha = Math.min(1, p / fade, (1 - p) / fade);
+        if (alpha <= 0.002) return;
+      }
+      var minSide = Math.min(w, h);
+      var titleSize = Math.round(minSide * (rState.aspect === "16:9" ? 0.078 : 0.068));
+      var subSize = Math.max(15, Math.round(titleSize * 0.56));
+      var maxW = w * 0.86;
+      var family = '"Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+      var titleFont = "800 " + titleSize + "px " + family;
+      var subFont = "700 " + subSize + "px " + family;
+      var tLines = [], sLines = [];
+      if (title) { ctx.font = titleFont; tLines = clampLines(wrapHookLines(ctx, title, maxW), 4); }
+      if (sub) { ctx.font = subFont; sLines = clampLines(wrapHookLines(ctx, sub, maxW), 3); }
+      var tLH = titleSize * 1.18;
+      var sLH = subSize * 1.3;
+      var gap = tLines.length && sLines.length ? titleSize * 0.34 : 0;
+      var blockH = tLines.length * tLH + gap + sLines.length * sLH;
+      var top;
+      if (rState.hookPos === "top") top = h * 0.12;
+      else if (rState.hookPos === "middle") top = (h - blockH) / 2;
+      else top = h * 0.82 - blockH;
+
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = alpha;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.lineJoin = "round";
+
+      if (rState.hookStyle === "box") {
+        var widest = 0;
+        if (tLines.length) {
+          ctx.font = titleFont;
+          tLines.forEach(function (ln) { widest = Math.max(widest, ctx.measureText(ln).width); });
+        }
+        if (sLines.length) {
+          ctx.font = subFont;
+          sLines.forEach(function (ln) { widest = Math.max(widest, ctx.measureText(ln).width); });
+        }
+        var padX = titleSize * 0.6;
+        var padY = titleSize * 0.46;
+        roundRectPath(ctx, w / 2 - widest / 2 - padX, top - padY, widest + padX * 2, blockH + padY * 2, Math.max(12, titleSize * 0.36));
+        ctx.fillStyle = "rgba(4, 6, 12, 0.64)";
+        ctx.fill();
+        ctx.lineWidth = Math.max(1, Math.round(titleSize * 0.03));
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+        ctx.stroke();
+      }
+
+      var y = top;
+      function paintLine(text, lineY, font, size, isTitle) {
+        ctx.font = font;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        if (rState.hookStyle === "neon") {
+          ctx.save();
+          ctx.shadowColor = "rgba(255, 214, 10, 0.95)";
+          ctx.shadowBlur = size * 0.5;
+          ctx.lineWidth = Math.max(2, size * 0.15);
+          ctx.strokeStyle = "rgba(26, 14, 0, 0.85)";
+          ctx.strokeText(text, w / 2, lineY);
+          ctx.fillStyle = isTitle ? "#ffe14a" : "#fff5ad";
+          ctx.fillText(text, w / 2, lineY);
+          ctx.fillText(text, w / 2, lineY);
+          ctx.restore();
+        } else if (rState.hookStyle === "box") {
+          ctx.fillStyle = isTitle ? "#ffffff" : "#e9eef8";
+          ctx.fillText(text, w / 2, lineY);
+        } else {
+          ctx.lineWidth = Math.max(2, size * 0.14);
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.6)";
+          ctx.strokeText(text, w / 2, lineY);
+          ctx.fillStyle = isTitle ? "#ffffff" : "#eef2fa";
+          ctx.fillText(text, w / 2, lineY);
+        }
+      }
+      tLines.forEach(function (ln) { paintLine(ln, y, titleFont, titleSize, true); y += tLH; });
+      y += gap;
+      sLines.forEach(function (ln) { paintLine(ln, y, subFont, subSize, false); y += sLH; });
+      ctx.restore();
+    }
+
+    function renderScene(tMs, progress) {
+      var w = canvas.width;
+      var h = canvas.height;
+      var tSec = tMs / 1000;
+      var I = rState.intensity;
+      var p = Math.min(1, Math.max(0, progress));
+      var lut = findLut(rState.lut);
+      var n = scenes.length;
 
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -2002,15 +2692,43 @@
       ctx.fillStyle = "#05070c";
       ctx.fillRect(0, 0, w, h);
 
-      ctx.translate(w / 2 + ox, h / 2 + oy);
-      ctx.rotate(rot);
-      ctx.scale(zoom, zoom);
-      ctx.translate(-w / 2, -h / 2);
-      if (supportsFilter) ctx.filter = lut.filter && lut.filter !== "none" ? lut.filter : "none";
-      if (bgImage) drawImageCover(bgImage, w, h);
-      else drawDemoScene(w, h, tSec);
-      if (supportsFilter) ctx.filter = "none";
-      ctx.restore();
+      if (n <= 1) {
+        paintScene(ctx, n === 1 ? scenes[0] : null, p, tSec, w, h);
+      } else {
+        var durMs = rState.duration * 1000;
+        var tClamped = Math.min(Math.max(0, tMs), durMs - 0.001);
+        var sceneDur = durMs / n;
+        var idx = Math.min(n - 1, Math.floor(tClamped / sceneDur));
+        var localT = tClamped - idx * sceneDur;
+        var localP = Math.min(1, localT / sceneDur);
+        paintScene(ctx, scenes[idx], localP, tSec, w, h);
+        if (idx < n - 1 && rState.transition !== "hard") {
+          var transMs = Math.min(750, sceneDur * 0.34);
+          var startT = sceneDur - transMs;
+          if (localT > startT) {
+            var a = Math.min(1, Math.max(0, (localT - startT) / transMs));
+            if (sceneBuf.width !== w || sceneBuf.height !== h) {
+              sceneBuf.width = w;
+              sceneBuf.height = h;
+            }
+            paintScene(bctx, scenes[idx + 1], 0, tSec, w, h);
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            if (rState.transition === "zoom") {
+              var ze = 1 - Math.pow(1 - a, 2);
+              ctx.globalAlpha = ze;
+              var zs = 1.22 - 0.22 * ze;
+              ctx.translate(w / 2, h / 2);
+              ctx.scale(zs, zs);
+              ctx.drawImage(sceneBuf, -w / 2, -h / 2);
+            } else {
+              ctx.globalAlpha = a * a * (3 - 2 * a);
+              ctx.drawImage(sceneBuf, 0, 0);
+            }
+            ctx.restore();
+          }
+        }
+      }
 
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -2030,6 +2748,8 @@
         ctx.fillRect(0, h - bar, w, bar);
       }
       ctx.restore();
+
+      drawHookOverlay(w, h, p);
     }
 
     /* ---------- preview + recording loop ---------- */
