@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI 실사 영상 스튜디오</title>
+  <style>
+    /*
+     * Three things this page could be:
+     * 1. A Hailuo-inspired clean creator studio (crisp white canvas #FFFFFF, soft slate #F5F6FA panels, electric-violet #6C47FF accent, obsidian #111318 primary CTA, Pretendard + JetBrains Mono).
+     * 2. A dark cinema field monitor (#0D0E12 with amber reticles).
+     * 3. A 35mm film contact sheet (warm ivory paper with black borders).
+     *
+     * Chosen: Hailuo-inspired clean creator studio (supporting both light and dark mode automatically).
+     * Ground: #FFFFFF (light) / #0E1015 (dark). Composer box sits centered with rounded 20px border,
+     * inline "+ 참조" photo slot, pill toolbar (실사 특화, 만능 참고, 1080p·8s·9:16), black/violet "만들기" button,
+     * and a discovery grid of realistic human video templates below.
+     */
+
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F6F7FA;
+      --surface-2: #EDEFF5;
+      --border: #E3E6EE;
+      --border-strong: #CDD2DF;
+      --text: #111318;
+      --muted: #5E6473;
+      --dim: #8C93A4;
+      --accent: #6C47FF;
+      --accent-soft: rgba(108, 71, 255, 0.10);
+      --cta-bg: #111318;
+      --cta-text: #FFFFFF;
+      --radius: 18px;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --font-display: 'Do Hyeon', 'Pretendard', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0E1015;
+        --surface: #171A22;
+        --surface-2: #202430;
+        --border: #282D3B;
+        --border-strong: #394054;
+        --text: #F4F5F8;
+        --muted: #A0A7B8;
+        --dim: #6E7588;
+        --accent: #8B6EFF;
+        --accent-soft: rgba(139, 110, 255, 0.16);
+        --cta-bg: #8B6EFF;
+        --cta-text: #FFFFFF;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100%;
+    }
+
+    body {
+      padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Top Mode Bar (Hailuo style) */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-tab {
+      min-height: 40px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .studio-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    /* Hero Heading */
+    .hero-head {
+      margin-bottom: 14px;
+    }
+
+    .hero-kicker {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      line-height: 1.25;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    /* Main Composer Box (Hailuo style) */
+    .composer {
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+      margin-bottom: 18px;
+    }
+
+    .composer-top {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .ref-slot {
+      width: 84px;
+      min-height: 96px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .ref-slot img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .ref-slot .ref-clear {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+      border: none;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ref-slot.has-img .ref-clear {
+      display: flex;
+    }
+
+    .prompt-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .prompt-input {
+      width: 100%;
+      min-height: 68px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+      padding: 2px 0;
+    }
+
+    .dialogue-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .dialogue-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .dialogue-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .ref-note {
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 8px;
+      display: none;
+    }
+    .ref-note.show { display: block; }
+
+    /* Composer Bottom Toolbar */
+    .composer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tool-pill {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .tool-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tool-pill svg.glyph {
+      width: 15px;
+      height: 15px;
+    }
+
+    .make-btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      background: var(--cta-bg);
+      color: var(--cta-text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .make-btn:active { transform: scale(0.97); opacity: 0.9; }
+
+    /* Expandable Realism Controls Drawer ("만능 참고") */
+    .drawer {
+      margin-top: 12px;
+      padding: 14px;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .drawer.open { display: block; }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .drawer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .opt-chip {
+      min-height: 38px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .opt-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0 10px;
+    }
+
+    .sec-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sec-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Template Feed (Hailuo discovery cards) */
+    .feed-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .feed-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .tpl-card {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .tpl-card:active { transform: scale(0.985); }
+    .tpl-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tpl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tpl-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tpl-spec {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .tpl-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .tpl-line {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* Takes Tab */
+    .view-hidden { display: none; }
+
+    .takes-empty {
+      padding: 28px 16px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .take-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .take-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .take-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .take-item video {
+      width: 100%;
+      border-radius: 10px;
+      background: #000;
+      max-height: 360px;
+    }
+
+    .take-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .take-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dl-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab active" data-tab="create">영상 생성</button>
+        <button type="button" class="mode-tab" data-tab="takes">내 보관함 <span id="takesBadge">0</span></button>
+      </div>
+      <div class="studio-badge" id="specBadge">실사 특화 · 9:16 · 8s</div>
+    </div>
+
+    <div id="createView">
+      <div class="hero-head">
+        <div class="hero-kicker">실사 인물 전용 스튜디오</div>
+        <h1 class="hero-title">진짜 사람처럼, 자연스럽게</h1>
+      </div>
+
+      <section class="composer">
+        <div class="composer-top">
+          <label class="ref-slot" id="refSlot">
+            <input type="file" id="refFile" accept="image/*" hidden />
+            <img id="refImg" alt="참조 이미지" style="display:none;" />
+            <button type="button" class="ref-clear" id="refClear" aria-label="사진 지우기">✕</button>
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+            <span>참조<br/>(선택)</span>
+          </label>
+
+          <div class="prompt-wrap">
+            <textarea class="prompt-input" id="promptInput" placeholder="생성하고 싶은 실사 영상 내용을 설명하세요. 예: 성수동 카페 창가에서 아이스 아메리카노를 들고 웃으며 말하는 20대 여성"></textarea>
+            <div class="dialogue-row">
+              <span class="dialogue-tag">대사</span>
+              <input type="text" class="dialogue-input" id="dialogueInput" placeholder="입 모양에 맞출 한국어 대사 (비워두면 무대사)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="ref-note" id="refNote">참고 사진이 선택됐어요! 첫 프레임에 쓰려면 채팅창에도 사진을 함께 올려주세요.</div>
+
+        <div class="composer-bar">
+          <div class="pill-row">
+            <button type="button" class="tool-pill active" id="toggleRealism">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-settings"></use></svg>
+              만능 참고
+            </button>
+            <button type="button" class="tool-pill" id="cycleSpec">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-clock"></use></svg>
+              <span id="cycleSpecText">9:16 · 8s</span>
+            </button>
+          </div>
+
+          <a class="make-btn" href="prompt:AI 실사 영상 스튜디오에서 설정한 내용으로 실제 사람 같은 AI 영상을 만들어 줘">
+            ✦ 만들기
+          </a>
+        </div>
+
+        <!-- 만능 참고 Drawer -->
+        <div class="drawer open" id="realismDrawer">
+          <div class="drawer-grid">
+            <div>
+              <div class="ctrl-label">카메라 무빙</div>
+              <div class="chip-wrap" id="cameraChips"></div>
+            </div>
+            <div>
+              <div class="ctrl-label">조명 · 피부 질감</div>
+              <div class="chip-wrap" id="lightingChips"></div>
+            </div>
+            <div>
+              <div class="ctrl-label">현장 오디오</div>
+              <div class="chip-wrap" id="audioChips"></div>
+            </div>
+            <div>
+              <div class="ctrl-label">화면 비율 · 길이</div>
+              <div class="chip-wrap" id="specChips"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="sec-head">
+        <div class="sec-title">실사 장면 템플릿</div>
+        <div class="sec-sub">누르면 바로 입력창에 채워져요</div>
+      </div>
+
+      <div class="feed-grid" id="feedGrid"></div>
+    </div>
+
+    <div id="takesView" class="view-hidden">
+      <div class="sec-head" style="margin-top:0;">
+        <div class="sec-title">완성된 실사 영상</div>
+        <div class="sec-sub">생성된 영상은 여기와 채팅에 올라와요</div>
+      </div>
+      <div id="takesContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const TEMPLATES = [
+      {
+        id: 'cafe_vlog',
+        name: '☕ 성수 카페 브이로그',
+        prompt: '20대 후반 한국인 여성이 햇살 드는 성수동 카페 창가에서 아이스 아메리카노를 들고 카메라를 보며 반갑게 웃다가 고개를 살짝 끄덕이며 자연스럽게 말한다',
+        dialogue: '여기 커피 진짜 맛있다, 너도 주말에 꼭 와 봐!',
+        camera: 'handheld',
+        lighting: 'natural_skin',
+        audio: 'ambient_voice',
+        aspect: '9:16',
+        duration: '8'
+      },
+      {
+        id: 'street_interview',
+        name: '🎙️ 도심 길거리 인터뷰',
+        prompt: '30대 초반 한국인 남성이 해 질 녘 서울 거리에서 옆의 인터뷰어를 보다가 카메라 쪽으로 시선을 옮기며 진솔하게 웃으며 답한다',
+        dialogue: '솔직히 처음엔 반신반의했는데, 막상 써보니까 진짜 편하더라고요.',
+        camera: 'follow_snap',
+        lighting: 'golden_hour',
+        audio: 'city_ambience',
+        aspect: '9:16',
+        duration: '8'
+      },
+      {
+        id: 'unboxing_review',
+        name: '📦 내돈내산 리얼 리뷰',
+        prompt: '20대 중반 한국인 여성이 홈오피스 책상 앞에서 무선 이어폰 케이스를 손으로 열어 보여주며 카메라에 가까이 대고 신난 표정으로 설명한다',
+        dialogue: '색감 실물 진짜 예쁘지 않아요? 무게도 엄청 가벼워요.',
+        camera: 'tripod_vlog',
+        lighting: 'indoor_real',
+        audio: 'clean_voice',
+        aspect: '9:16',
+        duration: '8'
+      },
+      {
+        id: 'rain_cinema',
+        name: '🌧️ 비 오는 밤 시네마',
+        prompt: '20대 후반 한국인 남성이 비 내리는 밤 네온사인 거리에서 투명 우산을 살짝 들어 올리며 카메라를 향해 잔잔하게 숨을 내쉬고 미소 짓는다',
+        dialogue: '',
+        camera: 'cinema_35mm',
+        lighting: 'neon_night',
+        audio: 'rain_only',
+        aspect: '16:9',
+        duration: '8'
+      },
+      {
+        id: 'han_river_run',
+        name: '🏃 한강 러닝 다큐',
+        prompt: '30대 한국인 여성이 새벽 한강 러닝 트랙에서 잠시 멈춰 이마에 땀이 맺힌 채 거친 숨을 고르며 카메라를 보고 성취감 어린 미소를 짓는다',
+        dialogue: '오늘 5킬로 완주! 아침 공기 진짜 상쾌하다.',
+        camera: 'handheld',
+        lighting: 'golden_hour',
+        audio: 'ambient_voice',
+        aspect: '9:16',
+        duration: '8'
+      },
+      {
+        id: 'kitchen_cook',
+        name: '🍳 주말 브런치 홈쿡',
+        prompt: '30대 한국인 남성이 따뜻한 아침 햇살이 드는 주방에서 프라이팬에 달걀을 굽다가 카메라를 돌아보며 장난스럽게 윙크하고 웃는다',
+        dialogue: '오늘 아침은 내가 셰프! 배고프지?',
+        camera: 'tripod_vlog',
+        lighting: 'natural_skin',
+        audio: 'ambient_voice',
+        aspect: '9:16',
+        duration: '6'
+      }
+    ];
+
+    const CAMERAS = [
+      { id: 'handheld', label: '핸드헬드 1인칭' },
+      { id: 'cinema_35mm', label: '35mm 영화 클로즈업' },
+      { id: 'tripod_vlog', label: '고정 삼각대 스냅' },
+      { id: 'follow_snap', label: '다큐 팔로우 샷' }
+    ];
+
+    const LIGHTINGS = [
+      { id: 'natural_skin', label: '자연광 · 피부 질감' },
+      { id: 'golden_hour', label: '골든아워 역광' },
+      { id: 'indoor_real', label: '실내 생활광' },
+      { id: 'neon_night', label: '야간 네온 스냅' }
+    ];
+
+    const AUDIOS = [
+      { id: 'ambient_voice', label: '현장 소음 + 육성' },
+      { id: 'clean_voice', label: '또렷한 육성 중심' },
+      { id: 'city_ambience', label: '도심 앰비언스' },
+      { id: 'rain_only', label: '순수 자연음 (무대사)' }
+    ];
+
+    const KEYS = {
+      preset: 'studio_preset',
+      prompt: 'studio_action',
+      dialogue: 'studio_dialogue',
+      camera: 'studio_camera',
+      lighting: 'studio_lighting',
+      audio: 'studio_audio',
+      aspect: 'studio_aspect',
+      duration: 'studio_duration',
+      takes: 'studio_takes'
+    };
+
+    const DEF = TEMPLATES[0];
+
+    function readKey(k, fb) {
+      const v = localStorage.getItem(k);
+      return v !== null ? v : fb;
+    }
+
+    function writeKey(k, v) {
+      localStorage.setItem(k, v);
+    }
+
+    const state = {
+      preset: readKey(KEYS.preset, DEF.id),
+      prompt: readKey(KEYS.prompt, DEF.prompt),
+      dialogue: readKey(KEYS.dialogue, DEF.dialogue),
+      camera: readKey(KEYS.camera, DEF.camera),
+      lighting: readKey(KEYS.lighting, DEF.lighting),
+      audio: readKey(KEYS.audio, DEF.audio),
+      aspect: readKey(KEYS.aspect, DEF.aspect),
+      duration: readKey(KEYS.duration, DEF.duration)
+    };
+
+    const promptInput = document.getElementById('promptInput');
+    const dialogueInput = document.getElementById('dialogueInput');
+    const specBadge = document.getElementById('specBadge');
+    const cycleSpecText = document.getElementById('cycleSpecText');
+    const toggleRealism = document.getElementById('toggleRealism');
+    const realismDrawer = document.getElementById('realismDrawer');
+    const feedGrid = document.getElementById('feedGrid');
+    const takesContainer = document.getElementById('takesContainer');
+    const takesBadge = document.getElementById('takesBadge');
+
+    // Tabs
+    document.querySelectorAll('.mode-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        const isCreate = tab.dataset.tab === 'create';
+        document.getElementById('createView').classList.toggle('view-hidden', !isCreate);
+        document.getElementById('takesView').classList.toggle('view-hidden', isCreate);
+      });
+    });
+
+    // Reference image preview (local session only)
+    const refSlot = document.getElementById('refSlot');
+    const refFile = document.getElementById('refFile');
+    const refImg = document.getElementById('refImg');
+    const refClear = document.getElementById('refClear');
+    const refNote = document.getElementById('refNote');
+
+    refFile.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      refImg.src = url;
+      refImg.style.display = 'block';
+      refSlot.classList.add('has-img');
+      refNote.classList.add('show');
+    });
+
+    refClear.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      refFile.value = '';
+      refImg.src = '';
+      refImg.style.display = 'none';
+      refSlot.classList.remove('has-img');
+      refNote.classList.remove('show');
+    });
+
+    // Drawer toggle
+    toggleRealism.addEventListener('click', () => {
+      const open = realismDrawer.classList.toggle('open');
+      toggleRealism.classList.toggle('active', open);
+    });
+
+    // Cycle spec pill
+    const SPEC_COMBOS = [
+      { aspect: '9:16', duration: '5' },
+      { aspect: '9:16', duration: '8' },
+      { aspect: '9:16', duration: '12' },
+      { aspect: '16:9', duration: '8' },
+      { aspect: '16:9', duration: '12' }
+    ];
+
+    document.getElementById('cycleSpec').addEventListener('click', () => {
+      const idx = SPEC_COMBOS.findIndex((c) => c.aspect === state.aspect && c.duration === state.duration);
+      const next = SPEC_COMBOS[(idx + 1) % SPEC_COMBOS.length];
+      state.aspect = next.aspect;
+      state.duration = next.duration;
+      writeKey(KEYS.aspect, state.aspect);
+      writeKey(KEYS.duration, state.duration);
+      syncUI();
+    });
+
+    function renderChips(containerId, items, stateKey, storageKey) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      items.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-chip' + (state[stateKey] === item.id ? ' active' : '');
+        btn.textContent = item.label;
+        btn.addEventListener('click', () => {
+          state[stateKey] = item.id;
+          writeKey(storageKey, item.id);
+          syncUI();
+        });
+        el.appendChild(btn);
+      });
+    }
+
+    function renderSpecChips() {
+      const el = document.getElementById('specChips');
+      el.innerHTML = '';
+      ['9:16', '16:9'].forEach((ratio) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-chip' + (state.aspect === ratio ? ' active' : '');
+        btn.textContent = ratio === '9:16' ? '9:16 세로' : '16:9 가로';
+        btn.addEventListener('click', () => {
+          state.aspect = ratio;
+          writeKey(KEYS.aspect, ratio);
+          syncUI();
+        });
+        el.appendChild(btn);
+      });
+      ['5', '8', '12'].forEach((sec) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-chip' + (state.duration === sec ? ' active' : '');
+        btn.textContent = sec + '초';
+        btn.addEventListener('click', () => {
+          state.duration = sec;
+          writeKey(KEYS.duration, sec);
+          syncUI();
+        });
+        el.appendChild(btn);
+      });
+    }
+
+    function renderFeed() {
+      feedGrid.innerHTML = '';
+      TEMPLATES.forEach((t) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'tpl-card' + (state.preset === t.id ? ' active' : '');
+        card.innerHTML = `
+          <div class="tpl-top">
+            <span class="tpl-name">${escapeHtml(t.name)}</span>
+            <span class="tpl-spec">${t.aspect} · ${t.duration}s</span>
+          </div>
+          <div class="tpl-desc">${escapeHtml(t.prompt)}</div>
+          ${t.dialogue ? `<div class="tpl-line">“${escapeHtml(t.dialogue)}”</div>` : ''}
+        `;
+        card.addEventListener('click', () => {
+          state.preset = t.id;
+          state.prompt = t.prompt;
+          state.dialogue = t.dialogue;
+          state.camera = t.camera;
+          state.lighting = t.lighting;
+          state.audio = t.audio;
+          state.aspect = t.aspect;
+          state.duration = t.duration;
+
+          writeKey(KEYS.preset, t.id);
+          writeKey(KEYS.prompt, t.prompt);
+          writeKey(KEYS.dialogue, t.dialogue);
+          writeKey(KEYS.camera, t.camera);
+          writeKey(KEYS.lighting, t.lighting);
+          writeKey(KEYS.audio, t.audio);
+          writeKey(KEYS.aspect, t.aspect);
+          writeKey(KEYS.duration, t.duration);
+
+          syncUI();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        feedGrid.appendChild(card);
+      });
+    }
+
+    function renderTakes() {
+      let takes = [];
+      try {
+        const raw = localStorage.getItem(KEYS.takes);
+        if (raw) takes = JSON.parse(raw);
+      } catch (e) {
+        takes = [];
+      }
+      if (!Array.isArray(takes)) takes = [];
+      takesBadge.textContent = String(takes.length);
+
+      if (takes.length === 0) {
+        takesContainer.innerHTML = `<div class="takes-empty">아직 만든 영상이 없어요.<br/>'영상 생성' 탭에서 <strong>✦ 만들기</strong>를 누르면 바로 촬영해 드려요.</div>`;
+        return;
+      }
+
+      const list = document.createElement('div');
+      list.className = 'take-list';
+      takes.forEach((t) => {
+        const item = document.createElement('div');
+        item.className = 'take-item';
+        item.innerHTML = `
+          <video controls playsinline preload="metadata" src="${escapeHtml(t.file)}"></video>
+          <div class="take-foot">
+            <span class="take-title">${escapeHtml(t.title || 'AI 실사 영상')}</span>
+            <a class="dl-link" href="${escapeHtml(t.file)}" download>저장</a>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+      takesContainer.innerHTML = '';
+      takesContainer.appendChild(list);
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function syncUI() {
+      promptInput.value = state.prompt;
+      dialogueInput.value = state.dialogue;
+      specBadge.textContent = `실사 특화 · ${state.aspect} · ${state.duration}s`;
+      cycleSpecText.textContent = `${state.aspect} · ${state.duration}s`;
+
+      renderChips('cameraChips', CAMERAS, 'camera', KEYS.camera);
+      renderChips('lightingChips', LIGHTINGS, 'lighting', KEYS.lighting);
+      renderChips('audioChips', AUDIOS, 'audio', KEYS.audio);
+      renderSpecChips();
+      renderFeed();
+      renderTakes();
+    }
+
+    promptInput.addEventListener('input', () => {
+      state.prompt = promptInput.value;
+      writeKey(KEYS.prompt, state.prompt);
+    });
+
+    dialogueInput.addEventListener('input', () => {
+      state.dialogue = dialogueInput.value;
+      writeKey(KEYS.dialogue, state.dialogue);
+    });
+
+    syncUI();
+  </script>
+</body>
+</html>
